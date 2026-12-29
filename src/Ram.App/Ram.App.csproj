@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>RobloxAccountManager</AssemblyName>
+    <RootNamespace>Ram.App</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Ram.Core\Ram.Core.csproj" />
+    <ProjectReference Include="..\Ram.Storage\Ram.Storage.csproj" />
+    <ProjectReference Include="..\Ram.Import\Ram.Import.csproj" />
+    <ProjectReference Include="..\Ram.Roblox\Ram.Roblox.csproj" />
+    <ProjectReference Include="..\Ram.Guard\Ram.Guard.csproj" />
+    <ProjectReference Include="..\Ram.Launching\Ram.Launching.csproj" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.*" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.*" />
+  </ItemGroup>
+</Project>
+

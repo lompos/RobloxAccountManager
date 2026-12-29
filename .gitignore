@@ -1,0 +1,14 @@
+﻿artifacts/
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+dist/
+# Never commit account data
+*.csv
+*.db
+*.db-*
+*.rambackup
+*.log
+roblox.override.json

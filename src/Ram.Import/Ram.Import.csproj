@@ -1,0 +1,9 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Ram.Core\Ram.Core.csproj" />
+    
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ram.Import.Tests" />
+  </ItemGroup>
+</Project>

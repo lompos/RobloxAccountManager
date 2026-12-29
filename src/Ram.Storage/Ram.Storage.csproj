@@ -1,0 +1,9 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Ram.Core\Ram.Core.csproj" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.*" /><PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ram.Storage.Tests" />
+  </ItemGroup>
+</Project>
