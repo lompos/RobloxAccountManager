@@ -136,6 +136,7 @@ public partial class MainWindow : Window
     {
         if (((FrameworkElement)sender).DataContext is not AccountRow row) return;
         if (row.CanStop) _ = _vm.StopAsync([row]);
+        else if (row.NeedsLogin) SignIn([row]);
         else _vm.LaunchRows([row]);
     }
 

@@ -196,6 +196,7 @@
                 <DataTrigger Binding="{Binding Status}" Value="ClientOpen"><Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Ram.Playing}" /></DataTrigger>
                 <DataTrigger Binding="{Binding Status}" Value="InGame"><Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Ram.Playing}" /><Setter TargetName="StatusLabel" Property="Foreground" Value="{DynamicResource Ram.Playing}" /><Setter TargetName="StatusLabel" Property="FontWeight" Value="SemiBold" /></DataTrigger>
                 <DataTrigger Binding="{Binding Status}" Value="Error"><Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Ram.Danger}" /><Setter TargetName="StatusLabel" Property="Foreground" Value="{DynamicResource Ram.Danger}" /></DataTrigger>
+                <DataTrigger Binding="{Binding NeedsLogin}" Value="True"><Setter TargetName="RowButton" Property="Content" Value="&#xE8D7;" /><Setter TargetName="RowButton" Property="ToolTip" Value="Anmelden" /><Setter TargetName="RowButton" Property="AutomationProperties.Name" Value="Anmelden" /></DataTrigger>
                 <DataTrigger Binding="{Binding CanStop}" Value="True"><Setter TargetName="RowButton" Property="Content" Value="&#xE71A;" /><Setter TargetName="RowButton" Property="ToolTip" Value="Stoppen" /><Setter TargetName="RowButton" Property="AutomationProperties.Name" Value="Stoppen" /></DataTrigger>
               </DataTemplate.Triggers>
             </DataTemplate>

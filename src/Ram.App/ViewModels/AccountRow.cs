@@ -1,4 +1,4 @@
-﻿using System.Windows.Media;
+using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Ram.Core;
 
@@ -37,6 +37,7 @@ public sealed partial class AccountRow : ObservableObject
     public bool IsRunning => Status is AccountStatus.ClientOpen or AccountStatus.InGame;
     public bool IsBusy => Status is AccountStatus.Queued or AccountStatus.Launching;
     public bool CanStop => IsRunning || IsBusy;
+    public bool NeedsLogin => !CanStop && BaseStatus != AccountStatus.SignedIn;
 
     public string StatusText => Status switch
     {

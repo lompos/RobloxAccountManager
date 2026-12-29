@@ -358,7 +358,7 @@ public sealed partial class MainViewModel : ObservableObject
         var ready = rows.Where(r => r.Account is { HasSession: true, SessionExpired: false }).ToList();
         if (ready.Count < rows.Count)
             ShowNotice(rows.Count == 1 ? $"{rows[0].Title} ist nicht angemeldet." : $"{rows.Count - ready.Count} Accounts sind nicht angemeldet und werden ausgelassen.",
-                "Rechtsklick und „Anmelden“ wählen.");
+                "Klicke in der Zeile auf den Schlüssel, um dich anzumelden. Für mehrere: auswählen, Rechtsklick, Anmelden.");
         if (ready.Count == 0) return;
         var open = ready.Where(r => r.CanStop).ToList();
         ready = [.. ready.Except(open)];

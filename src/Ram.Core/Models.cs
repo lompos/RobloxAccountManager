@@ -1,4 +1,4 @@
-﻿namespace Ram.Core;
+namespace Ram.Core;
 
 public enum AccountStatus
 {
@@ -118,8 +118,6 @@ public sealed class AppSettings
     public string Theme { get; set; } = "System";
     /// <summary>Minimum pause between two client starts.</summary>
     public int LaunchDelaySeconds { get; set; } = 8;
-    /// <summary>0 = never lock automatically. Only used with a master password.</summary>
-    public int AutoLockMinutes { get; set; } = 0;
     /// <summary>Keep parallel clients from overwriting each other's shared login files.</summary>
     public bool ProtectSharedStorage { get; set; } = true;
     public bool MinimizeToTray { get; set; } = true;
