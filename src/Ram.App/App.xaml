@@ -1,9 +1,78 @@
-﻿<Application x:Class="Ram.App.App"
+<Application x:Class="Ram.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:Ram.App"
-             StartupUri="MainWindow.xaml">
-    <Application.Resources>
-         
-    </Application.Resources>
+             ShutdownMode="OnExplicitShutdown">
+  <Application.Resources>
+    <ResourceDictionary>
+      <BooleanToVisibilityConverter x:Key="Visible" />
+      <FontFamily x:Key="Ram.Font">Segoe UI Variable Text, Segoe UI</FontFamily>
+      <FontFamily x:Key="Ram.Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+      <Style x:Key="Ram.Window" TargetType="Window">
+        <Setter Property="Background" Value="{DynamicResource Ram.Base}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ram.Ink}" />
+        <Setter Property="FontFamily" Value="{StaticResource Ram.Font}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+      </Style>
+      <Style x:Key="Ram.Title" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Ram.Ink}" />
+      </Style>
+      <Style x:Key="Ram.Text" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource Ram.Ink}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+      </Style>
+      <Style x:Key="Ram.Note" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource Ram.Muted}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+      </Style>
+      <Style x:Key="Ram.Label" TargetType="TextBlock" BasedOn="{StaticResource Ram.Text}">
+        <Setter Property="Margin" Value="0,14,0,5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="13" />
+      </Style>
+      <Style x:Key="Ram.Icon" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Ram.Icons}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+      </Style>
+
+      <!-- Quiet icon button for rows and tool areas -->
+      <Style x:Key="Ram.IconButton" TargetType="ButtonBase">
+        <Setter Property="FontFamily" Value="{StaticResource Ram.Icons}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Foreground" Value="{DynamicResource Ram.Muted}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ButtonBase">
+              <Border x:Name="Back" CornerRadius="6" Background="{TemplateBinding Background}" BorderThickness="2" BorderBrush="Transparent">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Back" Property="Background" Value="{DynamicResource Ram.Line}" />
+                  <Setter Property="Foreground" Value="{DynamicResource Ram.Ink}" />
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                  <Setter TargetName="Back" Property="BorderBrush" Value="{DynamicResource Ram.Accent}" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="Opacity" Value="0.4" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </Application.Resources>
 </Application>

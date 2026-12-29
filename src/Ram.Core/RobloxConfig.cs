@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace Ram.Core;
 
@@ -11,6 +11,9 @@ public sealed class RobloxConfig
     public string LoginUrl { get; set; } = "https://www.roblox.com/login";
     public string HomeUrlPattern { get; set; } = "https://www.roblox.com/home";
     public string SessionCookieName { get; set; } = ".ROBLOSECURITY";
+    /// <summary>Input fields of the login page, used to prefill what the user stored.</summary>
+    public string LoginUsernameSelector { get; set; } = "#login-username";
+    public string LoginPasswordSelector { get; set; } = "#login-password";
     public string Referer { get; set; } = "https://www.roblox.com/";
 
     public string AuthenticatedUserUrl { get; set; } = "https://users.roblox.com/v1/users/authenticated";
@@ -46,6 +49,16 @@ public sealed class RobloxConfig
     public string[] SingletonNames { get; set; } = ["ROBLOX_singletonEvent", "ROBLOX_singletonMutex"];
     /// <summary>Files shared by all clients, relative to %LocalAppData%\Roblox.</summary>
     public string[] SharedStorageFiles { get; set; } = [@"LocalStorage\RobloxCookies.dat", @"LocalStorage\appStorage.json"];
+
+    /// <summary>Log folder relative to %LocalAppData%\Roblox, and the text patterns (regular expressions) of connection events.</summary>
+    public string LogFolder { get; set; } = "logs";
+    public string LogFilePattern { get; set; } = "*_Player_*.log";
+    public string LogJoinedPattern { get; set; } = @"! Joining game '[^']*' place (\d+)";
+    public string LogTeleportPattern { get; set; } = @"doTeleport:|SessionTransitionFSM\] Teleport";
+    public string LogLeftPattern { get; set; } = @"leaveUGCGameInternal|returnToLuaApp: \(stage:UGCGame\)|SingleSurfaceApp\] shutDown:";
+    public string LogDisconnectPattern { get; set; } = @"Client:Disconnect|NetworkClient:Remove|(?:Sending disconnect|Lost connection|[Dd]isconnected) with reason\s*:?\s*(\d+)?";
+    /// <summary>The account was opened somewhere else; rejoining would only throw out the other device.</summary>
+    public int[] NoRejoinReasons { get; set; } = [264, 273];
 
     private static readonly JsonSerializerOptions Json = new()
     {

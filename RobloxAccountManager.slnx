@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Ram.App/Ram.App.csproj" />
+    <Project Path="src/Ram.ClientLog/Ram.ClientLog.csproj" />
     <Project Path="src/Ram.Core/Ram.Core.csproj" />
     <Project Path="src/Ram.Guard/Ram.Guard.csproj" />
     <Project Path="src/Ram.Import/Ram.Import.csproj" />
@@ -9,6 +10,7 @@
     <Project Path="src/Ram.Storage/Ram.Storage.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Ram.ClientLog.Tests/Ram.ClientLog.Tests.csproj" />
     <Project Path="tests/Ram.Guard.Tests/Ram.Guard.Tests.csproj" />
     <Project Path="tests/Ram.Import.Tests/Ram.Import.Tests.csproj" />
     <Project Path="tests/Ram.Launching.Tests/Ram.Launching.Tests.csproj" />

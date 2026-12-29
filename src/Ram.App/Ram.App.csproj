@@ -2,8 +2,12 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>RobloxAccountManager</AssemblyName>
     <RootNamespace>Ram.App</RootNamespace>
+    <StartupObject>Ram.App.Program</StartupObject>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ram.Core\Ram.Core.csproj" />
@@ -11,9 +15,15 @@
     <ProjectReference Include="..\Ram.Import\Ram.Import.csproj" />
     <ProjectReference Include="..\Ram.Roblox\Ram.Roblox.csproj" />
     <ProjectReference Include="..\Ram.Guard\Ram.Guard.csproj" />
+    <ProjectReference Include="..\Ram.ClientLog\Ram.ClientLog.csproj" />
     <ProjectReference Include="..\Ram.Launching\Ram.Launching.csproj" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.*" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Windows Forms is only needed for the tray icon -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
   </ItemGroup>
 </Project>
 

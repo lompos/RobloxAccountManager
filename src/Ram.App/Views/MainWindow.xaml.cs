@@ -1,0 +1,369 @@
+using System.ComponentModel;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using Microsoft.Win32;
+using Ram.App.Services;
+using Ram.App.ViewModels;
+using Ram.Core;
+
+namespace Ram.App.Views;
+
+public partial class MainWindow : Window
+{
+    private const string RowFormat = "RamAccounts";
+    private readonly MainViewModel _vm;
+    private readonly Func<Task> _exit;
+    private readonly System.Windows.Forms.NotifyIcon _tray;
+    private Point _dragStart;
+    private bool _exiting;
+
+    public MainWindow(MainViewModel viewModel, Func<Task> exit)
+    {
+        InitializeComponent();
+        DataContext = _vm = viewModel;
+        _exit = exit;
+        _tray = CreateTrayIcon();
+        PreviewKeyDown += OnWindowKeyDown;
+    }
+
+    private AppServices Services => _vm.Services;
+    private AppSettings Settings => Services.Accounts.Settings;
+    private List<AccountRow> Selected => [.. AccountList.SelectedItems.Cast<AccountRow>()];
+
+    public void ApplySettings()
+    {
+        Width = Math.Clamp(Settings.WindowWidth, MinWidth, SystemParameters.VirtualScreenWidth);
+        Height = Math.Clamp(Settings.WindowHeight, MinHeight, SystemParameters.VirtualScreenHeight);
+    }
+
+    // ------------------------------------------------------------ tray and closing
+
+    private System.Windows.Forms.NotifyIcon CreateTrayIcon()
+    {
+        var menu = new System.Windows.Forms.ContextMenuStrip();
+        menu.Items.Add("Öffnen", null, (_, _) => ShowFromTray());
+        menu.Items.Add("Beenden", null, (_, _) => _ = ExitAsync());
+        var icon = new System.Windows.Forms.NotifyIcon
+        {
+            Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!),
+            Text = "Roblox Account Manager",
+            ContextMenuStrip = menu,
+        };
+        icon.DoubleClick += (_, _) => ShowFromTray();
+        return icon;
+    }
+
+    public void StartInTray() => _tray.Visible = true;
+
+    public void ShowFromTray()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (!_exiting)
+        {
+            e.Cancel = true;
+            // Auto-rejoin needs the app, so closing the window keeps it in the tray if wanted.
+            if (Settings.MinimizeToTray)
+            {
+                Hide();
+                if (!_tray.Visible)
+                {
+                    _tray.Visible = true;
+                    _tray.ShowBalloonTip(4000, "Läuft weiter", "Auto-Rejoin bleibt aktiv. Beenden kannst du die App über dieses Symbol.", System.Windows.Forms.ToolTipIcon.None);
+                }
+            }
+            else _ = ExitAsync();
+        }
+        base.OnClosing(e);
+    }
+
+    private async Task ExitAsync()
+    {
+        if (_exiting) return;
+        _exiting = true;
+        if (WindowState == WindowState.Normal && IsLoaded) (Settings.WindowWidth, Settings.WindowHeight) = (ActualWidth, ActualHeight);
+        await _vm.GuardedAsync(Services.Accounts.SaveSettingsAsync);
+        _tray.Visible = false;
+        _tray.Dispose();
+        Close();
+        await _exit();
+    }
+
+    // ------------------------------------------------------------ keyboard and selection
+
+    private void OnWindowKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            SearchBox.Focus();
+            SearchBox.SelectAll();
+            e.Handled = true;
+        }
+    }
+
+    private void OnListKeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Enter: _vm.LaunchRows(Selected); break;
+            case Key.Delete: OnDelete(sender, e); break;
+            case Key.F2: OnEdit(sender, e); break;
+            default: return;
+        }
+        e.Handled = true;
+    }
+
+    private void OnSelectionChanged(object sender, SelectionChangedEventArgs e) => _vm.Selection = Selected;
+
+    private void OnTargetFocus(object sender, KeyboardFocusChangedEventArgs e) => TargetBox.SelectAll();
+
+    private void OnRowDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton == MouseButton.Left && VisualHelper.FindParent<System.Windows.Controls.Primitives.ButtonBase>(e.OriginalSource as DependencyObject) is null
+            && VisualHelper.FindParent<ListBoxItem>(e.OriginalSource as DependencyObject)?.DataContext is AccountRow row)
+            _vm.LaunchRows([row]);
+    }
+
+    private void OnRowButton(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is not AccountRow row) return;
+        if (row.CanStop) _ = _vm.StopAsync([row]);
+        else _vm.LaunchRows([row]);
+    }
+
+    // ------------------------------------------------------------ row menu
+
+    private void OnRowMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        var rows = Selected;
+        if (rows.Count == 0)
+        {
+            e.Handled = true;
+            return;
+        }
+        var single = rows.Count == 1;
+        StopItem.IsEnabled = rows.Any(r => r.CanStop);
+        BrowserItem.IsEnabled = single && rows[0].Account.HasSession;
+        CopyNameItem.IsEnabled = EditItem.IsEnabled = single;
+        CopyPasswordItem.IsEnabled = single && rows[0].Account.HasPassword;
+
+        GroupMenu.Items.Clear();
+        var none = new MenuItem { Header = "Keine Gruppe" };
+        none.Click += (_, _) => _ = _vm.MoveToGroupAsync(rows, null);
+        GroupMenu.Items.Add(none);
+        foreach (var group in _vm.Groups)
+        {
+            var item = new MenuItem { Header = group.Name.Replace("_", "__") };
+            item.Click += (_, _) => _ = _vm.MoveToGroupAsync(rows, group.Id);
+            GroupMenu.Items.Add(item);
+        }
+        GroupMenu.Items.Add(new Separator());
+        var create = new MenuItem { Header = "Neue Gruppe" };
+        create.Click += (_, _) => _ = CreateGroupAsync(rows);
+        GroupMenu.Items.Add(create);
+    }
+
+    private void OnLaunchRows(object sender, RoutedEventArgs e) => _vm.LaunchRows(Selected);
+    private void OnStopRows(object sender, RoutedEventArgs e) => _ = _vm.StopAsync(Selected);
+    private void OnCheckSessions(object sender, RoutedEventArgs e) => _ = _vm.GuardedAsync(() => _vm.CheckSessionsAsync(Selected));
+
+    private void OnSignIn(object sender, RoutedEventArgs e) => SignIn(Selected);
+
+    /// <summary>One window after the other: the user signs in to each account personally.</summary>
+    private void SignIn(IReadOnlyList<AccountRow> rows)
+    {
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var window = BrowserWindow.ForLogin(Services, rows[i].Account, i + 1, rows.Count);
+            window.Owner = this;
+            window.ShowDialog();
+            if (window.StopSeries) break;
+        }
+        _vm.ReloadRows();
+    }
+
+    private void OnOpenBrowser(object sender, RoutedEventArgs e)
+    {
+        if (Selected is [var row])
+            _ = _vm.GuardedAsync(async () =>
+            {
+                var session = await Services.Accounts.GetSessionAsync(row.Id, default);
+                BrowserWindow.ForSession(Services, row.Account, session).Show();
+            });
+    }
+
+    private void OnCopyName(object sender, RoutedEventArgs e)
+    {
+        if (Selected is [var row]) Clipboard.SetDataObject(row.Account.Username, true);
+    }
+
+    private void OnCopyPassword(object sender, RoutedEventArgs e)
+    {
+        if (Selected is [var row])
+            _ = _vm.GuardedAsync(async () =>
+            {
+                SecretClipboard.Copy((await Services.Store.GetSecretsAsync(row.Id)).Password);
+                _vm.ShowNotice("Passwort kopiert.", "Es wird in 30 Sekunden aus der Zwischenablage gelöscht.");
+            });
+    }
+
+    private void OnEdit(object sender, RoutedEventArgs e)
+    {
+        if (Selected is [var row])
+            _ = _vm.GuardedAsync(async () =>
+            {
+                var secrets = await Services.Store.GetSecretsAsync(row.Id);
+                new EditWindow(_vm, row.Account.Clone(), secrets, isNew: false) { Owner = this }.ShowDialog();
+            });
+    }
+
+    private void OnDelete(object sender, RoutedEventArgs e)
+    {
+        var rows = Selected;
+        if (rows.Count == 0) return;
+        var what = rows.Count == 1 ? $"„{rows[0].Title}“ löschen?" : $"{rows.Count} Accounts löschen?";
+        if (MessageDialog.Confirm(this, what, "Die gespeicherten Zugangsdaten werden aus der App entfernt. Der Roblox-Account selbst bleibt bestehen.", "Löschen"))
+            _ = _vm.DeleteAsync(rows);
+    }
+
+    // ------------------------------------------------------------ adding and importing
+
+    private void OnAdd(object sender, RoutedEventArgs e)
+    {
+        switch (AddAccountDialog.Ask(this))
+        {
+            case AddAccountChoice.SignIn:
+                var window = BrowserWindow.ForNewAccount(Services);
+                window.Owner = this;
+                window.ShowDialog();
+                _vm.ReloadRows();
+                break;
+            case AddAccountChoice.Manual:
+                new EditWindow(_vm, new Account(), new AccountSecrets(), isNew: true) { Owner = this }.ShowDialog();
+                break;
+        }
+    }
+
+    private void OnImport(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog { Filter = "CSV-Dateien|*.csv;*.txt|Alle Dateien|*.*", Title = "CSV-Datei auswählen" };
+        if (dialog.ShowDialog(this) == true) StartImport(dialog.FileName);
+    }
+
+    private void StartImport(string file) => _ = _vm.GuardedAsync(async () =>
+    {
+        var document = await Services.Importer.ReadAsync(file);
+        new ImportWindow(_vm, document, Path.GetFileName(file)) { Owner = this }.ShowDialog();
+    });
+
+    protected override void OnDragEnter(DragEventArgs e) => UpdateDropHint(e);
+    protected override void OnDragOver(DragEventArgs e) => UpdateDropHint(e);
+    protected override void OnDragLeave(DragEventArgs e) => DropHint.Visibility = Visibility.Collapsed;
+
+    private void UpdateDropHint(DragEventArgs e)
+    {
+        if (e.Data.GetDataPresent(RowFormat)) return;
+        var isFile = e.Data.GetDataPresent(DataFormats.FileDrop);
+        e.Effects = isFile ? DragDropEffects.Copy : DragDropEffects.None;
+        DropHint.Visibility = isFile ? Visibility.Visible : Visibility.Collapsed;
+        e.Handled = true;
+    }
+
+    protected override void OnDrop(DragEventArgs e)
+    {
+        DropHint.Visibility = Visibility.Collapsed;
+        if (e.Data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files)
+        {
+            if (files.Length > 1) _vm.ShowNotice("Es wird nur die erste Datei importiert.", "Ziehe weitere Dateien danach einzeln herein.");
+            // Let Explorer finish the drag operation before a dialog opens.
+            Dispatcher.BeginInvoke(() => StartImport(files[0]));
+        }
+    }
+
+    // ------------------------------------------------------------ drag accounts to a group
+
+    private void OnListMouseDown(object sender, MouseButtonEventArgs e) => _dragStart = e.GetPosition(null);
+
+    private void OnListMouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed || VisualHelper.FindParent<ListBoxItem>(e.OriginalSource as DependencyObject) is null) return;
+        var moved = e.GetPosition(null) - _dragStart;
+        if (Math.Abs(moved.X) < SystemParameters.MinimumHorizontalDragDistance * 2 && Math.Abs(moved.Y) < SystemParameters.MinimumVerticalDragDistance * 2) return;
+        if (Selected is { Count: > 0 } rows) DragDrop.DoDragDrop(AccountList, new DataObject(RowFormat, rows), DragDropEffects.Move);
+    }
+
+    private void OnDragOverFilter(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(RowFormat)) return;
+        e.Effects = ((FrameworkElement)sender).DataContext is FilterItem { Kind: FilterKind.Group or FilterKind.All } ? DragDropEffects.Move : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void OnDropOnFilter(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetData(RowFormat) is not List<AccountRow> rows || ((FrameworkElement)sender).DataContext is not FilterItem { Kind: FilterKind.Group or FilterKind.All } filter) return;
+        _ = _vm.MoveToGroupAsync(rows, filter.Group?.Id);
+        e.Handled = true;
+    }
+
+    // ------------------------------------------------------------ groups
+
+    private void OnFilterMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is not FilterItem { Kind: FilterKind.Group }) e.Handled = true;
+    }
+
+    private void OnNewGroup(object sender, RoutedEventArgs e) => _ = CreateGroupAsync([]);
+
+    private Task CreateGroupAsync(IReadOnlyList<AccountRow> rows) => _vm.GuardedAsync(async () =>
+    {
+        if (PromptDialog.Ask(this, "Neue Gruppe", "Name der Gruppe", "", "Anlegen") is not { } name) return;
+        if (await _vm.AddGroupAsync(name) is { } group && rows.Count > 0) await _vm.MoveToGroupAsync(rows, group.Id);
+    });
+
+    private void OnRenameGroup(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is FilterItem { Group: { } group } && PromptDialog.Ask(this, "Gruppe umbenennen", "Neuer Name", group.Name, "Umbenennen") is { } name)
+            _ = _vm.GuardedAsync(() => _vm.RenameGroupAsync(group, name));
+    }
+
+    private void OnDeleteGroup(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is FilterItem { Group: { } group } &&
+            MessageDialog.Confirm(this, $"Gruppe „{group.Name}“ löschen?", "Die Accounts darin bleiben erhalten.", "Löschen"))
+            _ = _vm.GuardedAsync(() => _vm.DeleteGroupAsync(group));
+    }
+
+    // ------------------------------------------------------------ games and settings
+
+    private void OnGames(object sender, RoutedEventArgs e)
+    {
+        var window = new GamesWindow(Services) { Owner = this };
+        if (window.ShowDialog() == true && window.Chosen is { } game) _vm.SetTarget(game.Target, game.Name);
+    }
+
+    private void OnServers(object sender, RoutedEventArgs e)
+    {
+        if (_vm.Target is not { PlaceId: > 0 } target)
+        {
+            _vm.ShowNotice("Kein Spiel gewählt.", "Gib zuerst eine Place-ID ein oder wähle ein Spiel aus.");
+            return;
+        }
+        var window = new ServersWindow(Services, target.PlaceId) { Owner = this };
+        if (window.ShowDialog() == true && window.Chosen is { } server)
+            _vm.SetTarget(new LaunchTarget { Kind = LaunchTargetKind.Server, PlaceId = target.PlaceId, JobId = server.JobId }, $"{target.PlaceId} {server.JobId}");
+    }
+
+    private void OnSettings(object sender, RoutedEventArgs e)
+    {
+        new SettingsWindow(_vm) { Owner = this }.ShowDialog();
+        _vm.ReloadRows();
+    }
+}

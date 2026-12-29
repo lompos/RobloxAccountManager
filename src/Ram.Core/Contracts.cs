@@ -225,3 +225,28 @@ public interface IRobloxProcesses
     /// <summary>Asks the window to close, ends the process after a short wait. Verifies the start time so a reused pid is never closed.</summary>
     Task CloseAsync(RobloxProcess process, CancellationToken ct = default);
 }
+
+public enum ClientSignal
+{
+    /// <summary>The client connected to a game server.</summary>
+    Joined,
+    /// <summary>The game moves the player to another place; the connection ends for a moment on purpose.</summary>
+    Teleporting,
+    /// <summary>The user left the game or closed the window.</summary>
+    LeftByUser,
+    /// <summary>The connection was lost or the server ended it.</summary>
+    Disconnected,
+}
+
+/// <param name="PlaceId">Only for Joined.</param>
+/// <param name="ReasonCode">Only for Disconnected, if Roblox gave one (for example 277).</param>
+public sealed record ClientEvent(int Pid, ClientSignal Signal, long? PlaceId = null, int? ReasonCode = null);
+
+/// <summary>Reads connection events from the local Roblox logs (read-only). Nothing else from the logs is kept.</summary>
+public interface IClientLogWatcher
+{
+    /// <summary>New events since the last call, in order. Never throws; a client without readable log simply has no events.</summary>
+    IReadOnlyList<ClientEvent> Poll(IReadOnlyCollection<RobloxProcess> clients);
+    /// <summary>True when the log of this client was found, so its events can be trusted.</summary>
+    bool IsWatching(int pid);
+}

@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="Ram.Base" Color="#18202A" />
+  <SolidColorBrush x:Key="Ram.Surface" Color="#202A36" />
+  <SolidColorBrush x:Key="Ram.Raised" Color="#273341" />
+  <SolidColorBrush x:Key="Ram.Line" Color="#344252" />
+  <SolidColorBrush x:Key="Ram.Ink" Color="#E9EEF3" />
+  <SolidColorBrush x:Key="Ram.Muted" Color="#A5B3C1" />
+  <SolidColorBrush x:Key="Ram.Accent" Color="#5CC3D0" />
+  <SolidColorBrush x:Key="Ram.Hover" Color="#283543" />
+  <SolidColorBrush x:Key="Ram.Selected" Color="#234653" />
+  <SolidColorBrush x:Key="Ram.Playing" Color="#58CB92" />
+  <SolidColorBrush x:Key="Ram.Working" Color="#F0B454" />
+  <SolidColorBrush x:Key="Ram.Expired" Color="#F09A63" />
+  <SolidColorBrush x:Key="Ram.Danger" Color="#FF7F88" />
+  <SolidColorBrush x:Key="Ram.Idle" Color="#7F90A1" />
+  <SolidColorBrush x:Key="Ram.NoticeBack" Color="#443822" />
+  <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#5CC3D0" />
+  <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#4FB3C0" />
+  <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#43A2AF" />
+  <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#0C222A" />
+</ResourceDictionary>

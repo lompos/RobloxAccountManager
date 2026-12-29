@@ -1,4 +1,4 @@
-﻿# Roblox Account Manager: Entwurf und Plan
+# Roblox Account Manager: Entwurf und Plan
 
 Stand: 29.12.2026
 
@@ -7,44 +7,46 @@ Viele eigene Roblox-Accounts an einem Ort verwalten und schnell starten, auch me
 
 ## Entscheidungen des Nutzers
 - Technik wie vorgeschlagen: C#, .NET 10, WPF.
-- Mehrfachstart ist immer an und so stabil wie mÃ¶glich. Auf eigenes Risiko (Roblox-Mitteilung vom 11.12.2026).
+- Mehrfachstart ist immer an und so stabil wie möglich. Auf eigenes Risiko (Roblox-Mitteilung vom 11.12.2026).
 - Auto-Rejoin kommt hinein. Auf eigenes Risiko.
-- Import speichert nur. Angemeldet wird erst auf AuslÃ¶sung.
+- Import speichert nur. Angemeldet wird erst auf Auslösung.
 
 ## Nicht enthalten
-Captcha-LÃ¶ser, Massen-Login, Account-Erstellung, Anti-AFK, Makros, Ã„nderungen an Client, Speicher oder Prozess von Roblox, SchlieÃŸen fremder Handles, Tarnung gegenÃ¼ber Roblox, Telemetrie, Auto-Update.
+Captcha-Löser, Massen-Login, Account-Erstellung, Anti-AFK, Makros, Änderungen an Client, Speicher oder Prozess von Roblox, Schließen fremder Handles, Tarnung gegenüber Roblox, Telemetrie, Auto-Update.
 
-## Betrachtete Wege fÃ¼r den Mehrfachstart
-1. Namen im Hauptprogramm halten: einfach, geht bei Absturz oder SchlieÃŸen verloren.
-2. Handles im Roblox-Prozess schlieÃŸen: greift in den geschÃ¼tzten Client ein, verworfen.
-3. **GewÃ¤hlt: eigener WÃ¤chterprozess.** HÃ¤lt die Namen dauerhaft, holt sie zurÃ¼ck, sobald sie frei werden, und endet erst, wenn App und verwaltete Clients geschlossen sind.
+## Betrachtete Wege für den Mehrfachstart
+1. Namen im Hauptprogramm halten: einfach, geht bei Absturz oder Schließen verloren.
+2. Handles im Roblox-Prozess schließen: greift in den geschützten Client ein, verworfen.
+3. **Gewählt: eigener Wächterprozess.** Hält die Namen dauerhaft, holt sie zurück, sobald sie frei werden, und endet erst, wenn App und verwaltete Clients geschlossen sind.
 
 ## Aufbau
 | Projekt | Aufgabe |
 |---|---|
-| Ram.Core | Modelle, Schnittstellen, Fehler, `RobloxConfig` (alles, was Roblox Ã¤ndern kann) |
-| Ram.Storage | VerschlÃ¼sselter Speicher, Sicherungen, Backup-Datei |
+| Ram.Core | Modelle, Schnittstellen, Fehler, `RobloxConfig` (alles, was Roblox ändern kann) |
+| Ram.Storage | Verschlüsselter Speicher, Sicherungen, Backup-Datei |
 | Ram.Import | CSV lesen, Spalten zuordnen, Vorschau |
 | Ram.Roblox | Web-Schnittstellen, Link-Erkennung, Start-URI |
-| Ram.Launching | WÃ¤chter, Startwarteschlange, Prozessbeobachtung, Auto-Rejoin |
-| Ram.App | OberflÃ¤che, Loginfenster, `--guard`-Modus |
+| Ram.Launching | Wächter, Startwarteschlange, Prozessbeobachtung, Auto-Rejoin |
+| Ram.App | Oberfläche, Loginfenster, `--guard`-Modus |
 
-## Regeln fÃ¼r alle Teile
+## Regeln für alle Teile
 - .NET 10, `net10.0-windows`, Nullable an, Warnungen sind Fehler.
-- OberflÃ¤che und Fehlermeldungen Deutsch, Code und Kommentare Englisch.
-- PasswÃ¶rter, Cookies, Tickets, Privatserver-Codes und Start-URIs nie in Logs, Ausnahmen oder `ToString`.
+- Oberfläche und Fehlermeldungen Deutsch, Code und Kommentare Englisch.
+- Passwörter, Cookies, Tickets, Privatserver-Codes und Start-URIs nie in Logs, Ausnahmen oder `ToString`.
 - Netzwerk nur zu Hosts aus `RobloxConfig.AllowedHosts`.
 - Nichts blockiert den UI-Thread. Fehler eines Accounts bleiben bei diesem Account.
 - Tests nur mit erfundenen Daten, ohne echte Roblox-Anmeldung und ohne Start des echten Clients.
 
 ## Startablauf
-Ein Account nach dem anderen: WÃ¤chter prÃ¼fen, Sitzung holen, Ziel auflÃ¶sen, Ticket holen, Client starten, auf stabiles Fenster warten, Mindestpause, nÃ¤chster. Der Prozess wird Ã¼ber die eindeutige `launchtime` zugeordnet. â€žIm Spielâ€œ meldet erst die Roblox-PrÃ¤senz. Verlangt Roblox eine PrÃ¼fung oder bremst, hÃ¤lt die Warteschlange an.
+Ein Account nach dem anderen: Wächter prüfen, Sitzung holen, Ziel auflösen, Ticket holen, Client starten, auf stabiles Fenster warten, Mindestpause, nächster. Der Prozess wird über die eindeutige `launchtime` zugeordnet. „Im Spiel“ meldet erst die Roblox-Präsenz. Verlangt Roblox eine Prüfung oder bremst, hält die Warteschlange an.
 
 ## Auto-Rejoin
-Pro Account schaltbar. Wiederholung nach 15, 30, 60, 120, 300 Sekunden, hÃ¶chstens 5 Versuche in 30 Minuten, danach Stopp mit Meldung. Kein Rejoin nach â€žStoppenâ€œ, bei abgelaufener Sitzung oder verlangter PrÃ¼fung.
+Ein Schalter für alle Accounts, ab Werk an (Entscheidung des Nutzers). 3 Sekunden nach dem Verbindungsabbruch startet der Account neu.
+Erkannt wird der Abbruch in den lokalen Roblox-Logs (nur lesend), ersatzweise über die Präsenz. Kein Rejoin, wenn der Nutzer das Spiel selbst verlässt oder schließt, bei Spielwechsel, nach „Stoppen“, bei abgelaufener Sitzung, verlangter Prüfung oder wenn der Account anderswo geöffnet wurde (264, 273).
+Scheitert ein Versuch: 10, 30, 60, 120 Sekunden Pause, nach 5 Fehlversuchen in Folge Stopp mit Meldung. 2 Minuten stabil im Spiel setzen den Zähler zurück.
 
 ## Etappen
-1. Kernmodule und lauffÃ¤hige App: Liste, Import, Anmeldung, Start, Mehrfachstart, Auto-Rejoin.
+1. Kernmodule und lauffähige App: Liste, Import, Anmeldung, Start, Mehrfachstart, Auto-Rejoin.
 2. Gruppen, Favoriten, Verlauf, Serverliste, Designs.
 3. Startprofile, Spieler beitreten, Fenster anordnen, Backup, automatische Sperre.
 4. Gesamttest mit mehreren hundert erfundenen Accounts, Installer, Anleitung.

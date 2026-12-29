@@ -1,4 +1,4 @@
-namespace Ram.Core;
+﻿namespace Ram.Core;
 
 public enum AccountStatus
 {
@@ -27,7 +27,6 @@ public sealed class Account
     public bool HasPassword { get; set; }
     public bool HasSession { get; set; }
     public bool SessionExpired { get; set; }
-    public bool AutoRejoin { get; set; }
     public int SortOrder { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? LastLaunchedAt { get; set; }
@@ -125,8 +124,11 @@ public sealed class AppSettings
     public bool ProtectSharedStorage { get; set; } = true;
     public bool MinimizeToTray { get; set; } = true;
     public bool StartWithWindows { get; set; } = false;
+    /// <summary>One switch for all accounts: rejoin after a lost connection.</summary>
+    public bool AutoRejoin { get; set; } = true;
+    public int RejoinDelaySeconds { get; set; } = 3;
+    /// <summary>Failed attempts in a row before rejoining stops for an account.</summary>
     public int RejoinMaxAttempts { get; set; } = 5;
-    public int RejoinWindowMinutes { get; set; } = 30;
     public double WindowWidth { get; set; } = 1240;
     public double WindowHeight { get; set; } = 780;
 }
