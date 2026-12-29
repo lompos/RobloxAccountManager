@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
@@ -6,6 +6,7 @@
     <AssemblyName>RobloxAccountManager</AssemblyName>
     <RootNamespace>Ram.App</RootNamespace>
     <StartupObject>Ram.App.Program</StartupObject>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>

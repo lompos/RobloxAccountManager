@@ -36,6 +36,8 @@ public static class AppLog
     public static void Error(string area, Exception e)
     {
         var code = e is RamException ram ? $" [{ram.Code}]" : "";
+        if (e is System.Windows.Markup.XamlParseException xaml) code += $" [line {xaml.LineNumber}:{xaml.LinePosition}]";
+        for (var inner = e.InnerException; inner is not null; inner = inner.InnerException) code += $" <- {inner.GetType().Name}";
         Write($"{area}: {e.GetType().Name}{code}{Environment.NewLine}{e.StackTrace}");
     }
 

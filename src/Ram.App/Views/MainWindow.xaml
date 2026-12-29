@@ -30,15 +30,6 @@
             <Setter Property="AllowDrop" Value="True" />
             <EventSetter Event="Drop" Handler="OnDropOnFilter" />
             <EventSetter Event="DragOver" Handler="OnDragOverFilter" />
-            <EventSetter Event="ContextMenuOpening" Handler="OnFilterMenuOpening" />
-            <Setter Property="ContextMenu">
-              <Setter.Value>
-                <ContextMenu>
-                  <MenuItem Header="Gruppe umbenennen" Click="OnRenameGroup" />
-                  <MenuItem Header="Gruppe löschen" Click="OnDeleteGroup" />
-                </ContextMenu>
-              </Setter.Value>
-            </Setter>
             <Setter Property="Template">
               <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
@@ -84,7 +75,8 @@
             <Button Content="CSV importieren" Click="OnImport" Margin="8,0,0,0" />
             <Button Content="Account hinzufügen" Click="OnAdd" Margin="8,0,0,0" />
           </StackPanel>
-          <Grid Margin="0,0,16,0" MaxWidth="420" HorizontalAlignment="Stretch">
+          <Grid Margin="0,0,16,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="420" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Accounts suchen" />
             <TextBlock Text="Accounts suchen (Strg+F)" Foreground="{DynamicResource Ram.Muted}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False">
               <TextBlock.Style>
@@ -146,7 +138,7 @@
               <Setter Property="Template">
                 <Setter.Value>
                   <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="Back" Background="Transparent" CornerRadius="8" Padding="8,7" Margin="0,1" BorderThickness="2" BorderBrush="Transparent">
+                    <Border x:Name="Back" Background="Transparent" CornerRadius="6" Padding="6,4" Margin="0,1" BorderThickness="2" BorderBrush="Transparent">
                       <ContentPresenter />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -161,16 +153,16 @@
           </ListBox.ItemContainerStyle>
           <ListBox.ItemTemplate>
             <DataTemplate DataType="{x:Type vm:AccountRow}">
-              <Grid Height="42">
+              <Grid Height="38">
                 <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="52" />
+                  <ColumnDefinition Width="46" />
                   <ColumnDefinition Width="3*" MinWidth="150" />
                   <ColumnDefinition Width="3*" MinWidth="160" />
                   <ColumnDefinition Width="1.6*" MinWidth="90" />
                   <ColumnDefinition Width="1.6*" MinWidth="100" />
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Border Width="40" Height="40" CornerRadius="20" Background="{DynamicResource Ram.Raised}" HorizontalAlignment="Left">
+                <Border Width="34" Height="34" CornerRadius="17" Background="{DynamicResource Ram.Raised}" HorizontalAlignment="Left">
                   <Grid>
                     <TextBlock Text="{Binding Initial}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource Ram.Muted}" />
                     <Ellipse><Ellipse.Fill><ImageBrush ImageSource="{Binding Avatar}" Stretch="UniformToFill" /></Ellipse.Fill></Ellipse>

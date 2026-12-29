@@ -15,7 +15,8 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly AppServices _services;
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
     private readonly Dictionary<Guid, AccountRow> _rows = [];
-    private readonly ObservableCollection<AccountRow> _rowList = [];
+    /// <summary>Plain list on purpose: any number of changes is followed by a single refresh of the view.</summary>
+    private readonly List<AccountRow> _rowList = [];
     private readonly DispatcherTimer _refreshTimer;
     private List<AccountGroup> _groups = [];
     private IReadOnlyList<AccountRow> _selection = [];
@@ -25,7 +26,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         _services = services;
         SelectedSort = SortOptions[0];
-        View = (ListCollectionView)CollectionViewSource.GetDefaultView(_rowList);
+        View = new ListCollectionView(_rowList);
         View.Filter = o => o is AccountRow row && (SelectedFilter?.Includes(row) ?? true) && row.Matches(Search.Trim());
         // Many status changes in a short time lead to one refresh only.
         _refreshTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(150) };
@@ -96,6 +97,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         _rows.Clear();
         _rowList.Clear();
+        View.Refresh();
         _services.Accounts.Clear();
         _services.Games.Clear();
     }
@@ -122,23 +124,20 @@ public sealed partial class MainViewModel : ObservableObject
     {
         var accounts = _services.Accounts.All;
         var ids = accounts.Select(a => a.Id).ToHashSet();
-        using (View.DeferRefresh())
+        foreach (var row in _rowList.Where(r => !ids.Contains(r.Id)).ToList())
         {
-            foreach (var row in _rowList.Where(r => !ids.Contains(r.Id)).ToList())
+            _rowList.Remove(row);
+            _rows.Remove(row.Id);
+        }
+        foreach (var account in accounts)
+        {
+            if (_rows.TryGetValue(account.Id, out var known)) known.Update(account, GroupName(account.GroupId));
+            else
             {
-                _rowList.Remove(row);
-                _rows.Remove(row.Id);
-            }
-            foreach (var account in accounts)
-            {
-                if (_rows.TryGetValue(account.Id, out var known)) known.Update(account, GroupName(account.GroupId));
-                else
-                {
-                    var row = new AccountRow(account);
-                    row.Update(account, GroupName(account.GroupId));
-                    _rows[account.Id] = row;
-                    _rowList.Add(row);
-                }
+                var row = new AccountRow(account);
+                row.Update(account, GroupName(account.GroupId));
+                _rows[account.Id] = row;
+                _rowList.Add(row);
             }
         }
         RefreshNow();

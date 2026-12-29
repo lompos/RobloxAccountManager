@@ -19,4 +19,23 @@
   <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#0A6270" />
   <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#085661" />
   <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFF" />
+  <!-- The Fluent styles read these keys instead of the accent brushes above -->
+  <SolidColorBrush x:Key="AccentButtonBackground" Color="#0C6E7C" />
+  <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#0A6270" />
+  <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#085661" />
+  <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#0C6E7C" />
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#0A6270" />
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#085661" />
+  <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#0C6E7C" />
+  <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="CheckBoxCheckGlyphForeground" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="SliderThumbBackground" Color="#0C6E7C" />
+  <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#0A6270" />
+  <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#0A6270" />
+  <SolidColorBrush x:Key="SliderTrackValueFill" Color="#0C6E7C" />
+  <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#0C6E7C" />
+  <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#0C6E7C" />
 </ResourceDictionary>

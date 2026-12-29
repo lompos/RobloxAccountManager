@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     private readonly System.Windows.Forms.NotifyIcon _tray;
     private Point _dragStart;
     private bool _exiting;
+    private AccountGroup? _menuGroup;
 
     public MainWindow(MainViewModel viewModel, Func<Task> exit)
     {
@@ -317,7 +318,8 @@ public partial class MainWindow : Window
 
     private void OnFilterMenuOpening(object sender, ContextMenuEventArgs e)
     {
-        if (((FrameworkElement)sender).DataContext is not FilterItem { Kind: FilterKind.Group }) e.Handled = true;
+        _menuGroup = VisualHelper.FindParent<ListBoxItem>(e.OriginalSource as DependencyObject)?.DataContext is FilterItem { Group: { } group } ? group : null;
+        if (_menuGroup is null) e.Handled = true;
     }
 
     private void OnNewGroup(object sender, RoutedEventArgs e) => _ = CreateGroupAsync([]);
@@ -330,13 +332,13 @@ public partial class MainWindow : Window
 
     private void OnRenameGroup(object sender, RoutedEventArgs e)
     {
-        if (((FrameworkElement)sender).DataContext is FilterItem { Group: { } group } && PromptDialog.Ask(this, "Gruppe umbenennen", "Neuer Name", group.Name, "Umbenennen") is { } name)
+        if (_menuGroup is { } group && PromptDialog.Ask(this, "Gruppe umbenennen", "Neuer Name", group.Name, "Umbenennen") is { } name)
             _ = _vm.GuardedAsync(() => _vm.RenameGroupAsync(group, name));
     }
 
     private void OnDeleteGroup(object sender, RoutedEventArgs e)
     {
-        if (((FrameworkElement)sender).DataContext is FilterItem { Group: { } group } &&
+        if (_menuGroup is { } group &&
             MessageDialog.Confirm(this, $"Gruppe „{group.Name}“ löschen?", "Die Accounts darin bleiben erhalten.", "Löschen"))
             _ = _vm.GuardedAsync(() => _vm.DeleteGroupAsync(group));
     }
