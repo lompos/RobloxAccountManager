@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 
 namespace Ram.Core;
 
@@ -56,7 +56,12 @@ public sealed class RobloxConfig
     public string LogJoinedPattern { get; set; } = @"! Joining game '[^']*' place (\d+)";
     public string LogTeleportPattern { get; set; } = @"doTeleport:|SessionTransitionFSM\] Teleport";
     public string LogLeftPattern { get; set; } = @"leaveUGCGameInternal|returnToLuaApp: \(stage:UGCGame\)|SingleSurfaceApp\] shutDown:";
-    public string LogDisconnectPattern { get; set; } = @"Client:Disconnect|NetworkClient:Remove|(?:Sending disconnect|Lost connection|[Dd]isconnected) with reason\s*:?\s*(\d+)?";
+    /// <summary>Lines that only appear when the connection was lost or the server ended it.</summary>
+    public string LogDisconnectPattern { get; set; } = @"(?:Disconnect reason received|Disconnection Notification\. Reason|Sending disconnect with reason)\s*:\s*(?<reason>-?\d+)|(?:Lost connection|has been disconnected) with reason(?:\s*:\s*(?<reason>\d+))?|Session Transition FSM: Error Occurred";
+    /// <summary>The connection ended for any reason; the lines around it tell which one.</summary>
+    public string LogConnectionEndPattern { get; set; } = @"Client:Disconnect";
+    /// <summary>Reason codes that mean "the player left on purpose".</summary>
+    public int[] LeftByUserReasons { get; set; } = [285];
     /// <summary>The account was opened somewhere else; rejoining would only throw out the other device.</summary>
     public int[] NoRejoinReasons { get; set; } = [264, 273];
 

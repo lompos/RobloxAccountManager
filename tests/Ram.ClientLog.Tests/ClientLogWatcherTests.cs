@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using Ram.Core;
 
 namespace Ram.ClientLog.Tests;
@@ -12,6 +12,11 @@ public sealed class ClientLogWatcherTests : IDisposable
     private const string Left = "2026-01-01T10:05:00.000Z,211.1,411c,6 [FLog::SingleSurfaceApp] leaveUGCGameInternal";
     private const string Teleport = "2026-01-01T10:05:00.000Z,594.4,1640,6,Info [FLog::UgcExperienceController] UgcExperienceController: doTeleport: url ";
     private const string ShutDown = "2026-01-01T10:05:00.000Z,340.2,411c,6 [FLog::SingleSurfaceApp] shutDown: (stage:UGCGame).";
+
+    private const string Lost277 = "2026-01-01T10:05:00.000Z,211.1,55fc,7 [FLog::Network] Disconnection Notification. Reason: 277";
+    private const string Left285 = "2026-01-01T10:05:00.000Z,211.1,55fc,7 [FLog::Network] Sending disconnect with reason: 285";
+
+    private static string At(string line, string time) => "2026-01-01T" + time + "Z" + line[line.IndexOf(',')..];
 
     private readonly string _root = Directory.CreateTempSubdirectory("ram-log-").FullName;
     private readonly Dictionary<string, int> _owners = new(StringComparer.OrdinalIgnoreCase);
@@ -73,6 +78,7 @@ public sealed class ClientLogWatcherTests : IDisposable
     [Theory]
     [InlineData(Left)]
     [InlineData(ShutDown)]
+    [InlineData(Left285)]
     public void Leaving_on_purpose_is_not_a_lost_connection(string line)
     {
         var log = Log(1);
@@ -84,7 +90,7 @@ public sealed class ClientLogWatcherTests : IDisposable
     public void Closing_the_error_message_does_not_hide_the_lost_connection()
     {
         var log = Log(1);
-        Write(log, Join, Disconnect, Left);
+        Write(log, Join, Lost277, Disconnect, Left);
         Assert.Equal([ClientSignal.Joined, ClientSignal.Disconnected], PollTwice().Select(e => e.Signal));
     }
 
@@ -92,10 +98,41 @@ public sealed class ClientLogWatcherTests : IDisposable
     public void Teleport_between_places_is_not_a_lost_connection()
     {
         var log = Log(1);
-        Write(log, Join, Teleport, Disconnect, Removed, Join.Replace("123456", "777"), Removed.Replace("Remove", "Create"));
+        // Order and distances as in a real log: the old connection ends after the new game was joined.
+        Write(log, Join, Teleport, Disconnect, Removed, At(Join.Replace("123456", "777"), "10:05:00.400"), At(Disconnect, "10:05:00.600"), At(Left285, "10:05:00.600"), At(Removed, "10:05:00.600"));
         Assert.Equal([ClientSignal.Joined, ClientSignal.Teleporting, ClientSignal.Joined], PollTwice().Select(e => e.Signal));
-        Write(log, Disconnect);
+        Write(log, At(Disconnect, "10:09:00.000"));
         Assert.Equal([ClientSignal.Disconnected], PollTwice().Select(e => e.Signal));
+    }
+
+    [Theory]
+    [InlineData("[FLog::Network] Disconnect reason received: 301", 301)]
+    [InlineData("[FLog::Network] Disconnection Notification. Reason: 288", 288)]
+    [InlineData("[FLog::Network] Sending disconnect with reason: -1", null)]
+    [InlineData("[FLog::Network] Lost connection with reason : Lost connection to the game server, please reconnect", null)]
+    [InlineData("[FLog::Network] Client has been disconnected with reason: Disconnected from game, please reconnect", null)]
+    [InlineData("[FLog::Output] Session Transition FSM: Error Occurred.", null)]
+    public void Known_lines_of_a_lost_connection_are_recognised(string text, int? reason)
+    {
+        var log = Log(1);
+        Write(log, Join, "2026-01-01T10:05:00.000Z,211.1,55fc,7 " + text);
+        Assert.Equal([new ClientEvent(1, ClientSignal.Joined, 123456), new ClientEvent(1, ClientSignal.Disconnected, null, reason)], PollTwice());
+    }
+
+    [Fact]
+    public void Closing_the_window_counts_as_leaving_in_any_line_order()
+    {
+        var log = Log(1);
+        Write(log, Join, Disconnect, ShutDown);
+        Assert.Equal([ClientSignal.Joined, ClientSignal.LeftByUser], PollTwice().Select(e => e.Signal));
+    }
+
+    [Fact]
+    public void Connection_loss_after_a_failed_teleport_is_reported()
+    {
+        var log = Log(1);
+        Write(log, Join, Teleport, At(Lost277, "10:06:30.000"));
+        Assert.Equal([ClientSignal.Joined, ClientSignal.Teleporting, ClientSignal.Disconnected], PollTwice().Select(e => e.Signal));
     }
 
     [Fact]

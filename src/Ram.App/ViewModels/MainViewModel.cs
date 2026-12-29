@@ -162,7 +162,11 @@ public sealed partial class MainViewModel : ObservableObject
         if (change.Status == AccountStatus.ClientOpen && before == AccountStatus.Launching)
             _ = GuardedAsync(() => _services.Accounts.UpdateAsync(change.AccountId, a => a.LastLaunchedAt = DateTimeOffset.UtcNow));
         if (change.Status == AccountStatus.Error && before != AccountStatus.Error)
-            ShowNotice($"{row.Title}: {change.Message}", change.Hint);
+        {
+            // Only this notice offers the button that closes a blocking Roblox window.
+            if (_services.Guard.GetState() is var guard and not GuardState.Active) ShowGuardState(guard);
+            else ShowNotice($"{row.Title}: {change.Message}", change.Hint);
+        }
         ScheduleRefresh();
     }
 
@@ -355,6 +359,12 @@ public sealed partial class MainViewModel : ObservableObject
         if (ready.Count < rows.Count)
             ShowNotice(rows.Count == 1 ? $"{rows[0].Title} ist nicht angemeldet." : $"{rows.Count - ready.Count} Accounts sind nicht angemeldet und werden ausgelassen.",
                 "Rechtsklick und „Anmelden“ wählen.");
+        if (ready.Count == 0) return;
+        var open = ready.Where(r => r.CanStop).ToList();
+        ready = [.. ready.Except(open)];
+        if (open.Count > 0)
+            ShowNotice(open.Count == 1 ? $"{open[0].Title} läuft bereits oder startet gerade." : $"{open.Count} Accounts laufen bereits oder starten gerade.",
+                "Klicke zuerst auf Stoppen, wenn du das Spiel wechseln möchtest.");
         if (ready.Count == 0) return;
         _services.Launcher.Enqueue([.. ready.Select(r => r.Id)], Target);
         if (Target is { } target) _ = GuardedAsync(() => _services.Games.RememberAsync(target, played: true));

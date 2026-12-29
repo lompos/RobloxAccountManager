@@ -1,4 +1,5 @@
-﻿using System.Text;
+using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 using Ram.Core;
 
@@ -16,6 +17,8 @@ public sealed class ClientLogWatcher : IClientLogWatcher
     private readonly Regex _teleport;
     private readonly Regex _left;
     private readonly Regex _disconnect;
+    private readonly Regex _ended;
+    private readonly int[] _leftReasons;
     private readonly Func<string, IReadOnlyList<int>> _findOwners;
     private readonly TimeProvider _time;
     private readonly Dictionary<int, Follower> _followers = [];
@@ -34,6 +37,8 @@ public sealed class ClientLogWatcher : IClientLogWatcher
         _teleport = Compile(config.LogTeleportPattern);
         _left = Compile(config.LogLeftPattern);
         _disconnect = Compile(config.LogDisconnectPattern);
+        _ended = Compile(config.LogConnectionEndPattern);
+        _leftReasons = config.LeftByUserReasons;
         _findOwners = findOwners;
         _time = time;
     }
@@ -129,8 +134,7 @@ public sealed class ClientLogWatcher : IClientLogWatcher
         }
         if (f.PendingDisconnect && (pending || final))
         {
-            f.PendingDisconnect = false;
-            f.Connected = false;
+            f.PendingDisconnect = f.LossConfirmed = f.Connected = false;
             events.Add(new ClientEvent(pid, ClientSignal.Disconnected, ReasonCode: f.Reason));
         }
     }
@@ -141,8 +145,10 @@ public sealed class ClientLogWatcher : IClientLogWatcher
         {
             if (_joined.Match(line) is { Success: true } join)
             {
+                // The old connection of a teleport is closed shortly after the new one was opened.
+                f.IgnoreEndUntil = f.Teleporting ? LineTime(line).AddSeconds(5) : DateTimeOffset.MinValue;
                 f.Connected = true;
-                f.Teleporting = f.PendingDisconnect = false;
+                f.Teleporting = f.PendingDisconnect = f.LossConfirmed = false;
                 f.Reason = null;
                 events.Add(new ClientEvent(pid, ClientSignal.Joined, long.TryParse(join.Groups[1].ValueSpan, out var place) ? place : null));
             }
@@ -150,28 +156,50 @@ public sealed class ClientLogWatcher : IClientLogWatcher
             {
                 if (!f.Connected || f.Teleporting) return;
                 f.Teleporting = true;
-                f.TeleportUntil = _time.GetUtcNow().AddSeconds(60);
-                f.PendingDisconnect = false;
+                f.TeleportUntil = LineTime(line).AddSeconds(60);
+                f.PendingDisconnect = f.LossConfirmed = false;
                 events.Add(new ClientEvent(pid, ClientSignal.Teleporting));
             }
-            else if (_left.IsMatch(line))
-            {
-                // After a lost connection the same lines appear when the user closes the error message.
-                if (!f.Connected || f.PendingDisconnect) return;
-                f.Connected = f.Teleporting = false;
-                events.Add(new ClientEvent(pid, ClientSignal.LeftByUser));
-            }
+            else if (_left.IsMatch(line)) Leave(pid, f, events);
             else if (_disconnect.Match(line) is { Success: true } lost)
             {
-                if (!f.Connected || (f.Teleporting && _time.GetUtcNow() < f.TeleportUntil)) return;
+                if (!f.Connected || IsTeleporting(f, line)) return;
+                int? reason = int.TryParse(lost.Groups["reason"].ValueSpan, out var code) ? code : null;
+                if (reason is { } r && _leftReasons.Contains(r))
+                {
+                    if (LineTime(line) >= f.IgnoreEndUntil) Leave(pid, f, events);
+                    return;
+                }
+                f.PendingDisconnect = f.LossConfirmed = true;
+                if (reason > 0) f.Reason = reason;
+            }
+            else if (_ended.IsMatch(line))
+            {
+                if (!f.Connected || IsTeleporting(f, line) || LineTime(line) < f.IgnoreEndUntil) return;
                 f.PendingDisconnect = true;
-                if (int.TryParse(lost.Groups[1].ValueSpan, out var reason)) f.Reason = reason;
             }
         }
         catch (RegexMatchTimeoutException)
         {
             // An unusual line is not worth blocking the monitor.
         }
+    }
+
+    private static void Leave(int pid, Follower f, List<ClientEvent> events)
+    {
+        // After a lost connection the same lines appear when the user closes the error message.
+        if (!f.Connected || f.LossConfirmed) return;
+        f.Connected = f.Teleporting = f.PendingDisconnect = false;
+        events.Add(new ClientEvent(pid, ClientSignal.LeftByUser));
+    }
+
+    private bool IsTeleporting(Follower f, string line) => f.Teleporting && LineTime(line) < f.TeleportUntil;
+
+    /// <summary>Time inside the log, so an old log that is read in one go gives the same result as a live one.</summary>
+    private DateTimeOffset LineTime(string line)
+    {
+        var comma = line.IndexOf(',');
+        return comma > 0 && DateTimeOffset.TryParse(line.AsSpan(0, comma), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var time) ? time : _time.GetUtcNow();
     }
 
     private sealed class Follower(DateTimeOffset startedAt)
@@ -184,7 +212,9 @@ public sealed class ClientLogWatcher : IClientLogWatcher
         public bool Connected { get; set; }
         public bool Teleporting { get; set; }
         public DateTimeOffset TeleportUntil { get; set; }
+        public DateTimeOffset IgnoreEndUntil { get; set; }
         public bool PendingDisconnect { get; set; }
+        public bool LossConfirmed { get; set; }
         public int? Reason { get; set; }
     }
 }
