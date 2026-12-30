@@ -14,6 +14,10 @@ Eine Windows-App, um mehrere eigene Roblox-Accounts zu verwalten und zu starten,
 
 Dies ist kein Produkt von Roblox. Mehrfachstart und Auto-Rejoin sind keine Funktionen von Roblox, und Roblox kann Accounts dafür einschränken oder sperren. Die Nutzung erfolgt auf eigenes Risiko. Die App verändert den Roblox-Client nicht, löst keine Captchas und erstellt keine Accounts.
 
+## Installieren
+
+Den Installer gibt es unter [Releases](https://github.com/lompos/RobloxAccountManager/releases/latest). Er ist nicht signiert, deshalb warnt Windows möglicherweise beim Öffnen. Adminrechte sind nicht nötig.
+
 ## Installer bauen
 
 Nötig sind Windows 10 oder 11 (64 Bit) und das .NET 10 SDK.
@@ -29,3 +33,7 @@ Das Skript führt die Tests aus, lädt Inno Setup von nuget.org und legt den Ins
 - [Anleitung](docs/Anleitung.html) (nach der Installation auch im Startmenü)
 - [Entwurf und Aufbau](docs/entwurf-und-plan.md)
 - [Aktueller Stand](docs/stand.md)
+
+## Lizenz
+
+[MIT](LICENSE). Die Lizenzen der mitgelieferten Bibliotheken liegen nach der Installation im Ordner `licenses`.
