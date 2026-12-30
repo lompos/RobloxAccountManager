@@ -48,6 +48,6 @@ Scheitert ein Versuch: 10, 30, 60, 120 Sekunden Pause, nach 5 Fehlversuchen in F
 ## Etappen
 1. Kernmodule und lauffähige App: Liste, Import, Anmeldung, Start, Mehrfachstart, Auto-Rejoin.
 2. Gruppen, Favoriten, Verlauf, Serverliste, Designs.
-3. Startprofile, Spieler beitreten, Fenster anordnen, Backup, automatische Sperre.
+3. Startprofile, Spieler beitreten, Fenster anordnen, Backup.
 4. Gesamttest mit mehreren hundert erfundenen Accounts, Installer, Anleitung.
 
