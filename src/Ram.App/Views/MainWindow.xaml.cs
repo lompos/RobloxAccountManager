@@ -361,12 +361,16 @@ public partial class MainWindow : Window
         if (window.ShowDialog() == true && window.Chosen is { } game) _vm.SetTarget(game.Target, game.Name);
     }
 
-    private void OnJoinPlayer(object sender, RoutedEventArgs e)
+    // Links run their click inside the accessibility call, so dialogs and menus open afterwards. Otherwise screen readers would hang.
+    private void OnJoinPlayer(object sender, RoutedEventArgs e) => Dispatcher.BeginInvoke(AskForPlayer);
+    private void OnProfiles(object sender, RoutedEventArgs e) => Dispatcher.BeginInvoke(ShowProfiles);
+
+    private void AskForPlayer()
     {
         if (PromptDialog.Ask(this, "Spieler beitreten", "Benutzername des Spielers", "", "Übernehmen") is { } name) _ = _vm.JoinPlayerAsync(name);
     }
 
-    private void OnProfiles(object sender, RoutedEventArgs e)
+    private void ShowProfiles()
     {
         var menu = new ContextMenu { PlacementTarget = ProfilesLink, Placement = System.Windows.Controls.Primitives.PlacementMode.Top };
         foreach (var profile in _vm.Profiles)

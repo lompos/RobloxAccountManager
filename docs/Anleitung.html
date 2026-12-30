@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anleitung: Roblox Account Manager</title>
+<style>
+  :root { color-scheme: light dark; --ink: #1b2733; --back: #f6f8f9; --line: #d3dbe0; --accent: #0b6f7c; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e8eef2; --back: #1b242d; --line: #3a4854; --accent: #5cc5d1; } }
+  body { font: 16px/1.6 "Segoe UI", sans-serif; color: var(--ink); background: var(--back); max-width: 44rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: 1.8rem; line-height: 1.2; margin: 0 0 1.5rem; }
+  h2 { font-size: 1.2rem; margin: 2.2rem 0 .5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  li { margin: .35rem 0; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: .55rem .8rem .55rem 0; border-bottom: 1px solid var(--line); }
+  b { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Roblox Account Manager: kurze Anleitung</h1>
+
+<h2>Der erste Start</h2>
+<ol>
+  <li>Schließe Roblox, falls es offen ist. Danach startest du die App immer vor Roblox, sonst klappt der Mehrfachstart nicht. Am einfachsten geht das mit <b>Einstellungen</b>, <b>Mit Windows starten</b>.</li>
+  <li>Füge Accounts hinzu: Ziehe eine CSV-Datei ins Fenster oder klicke auf <b>Account hinzufügen</b>.</li>
+  <li>Klicke in der Zeile des Accounts auf den Schlüssel. Es öffnet sich die offizielle Roblox-Seite, gespeicherte Daten sind schon eingetragen. Klicke dort selbst auf <b>Anmelden</b> und löse die Sicherheitsabfrage, falls eine kommt.</li>
+  <li>Trage unten ein Spiel ein und klicke auf <b>Starten</b>.</li>
+</ol>
+
+<h2>Accounts importieren</h2>
+<p>Die App erkennt das G2G-Format von selbst. Bei anderen Dateien ordnest du die Spalten einmal zu. Vor dem Speichern siehst du eine Vorschau mit verdeckten Passwörtern. Doppelte und fehlerhafte Zeilen werden angezeigt und halten den Rest nicht auf. Beim Import meldet sich kein Account bei Roblox an.</p>
+<p>Die CSV-Datei enthält deine Passwörter unverschlüsselt. Lösche sie nach dem Import.</p>
+
+<h2>Spiele starten</h2>
+<ul>
+  <li><b>Mehrere Accounts:</b> mit gedrückter Strg-Taste auswählen, dann <b>Starten</b>. Sie starten nacheinander, damit Roblox nicht bremst.</li>
+  <li><b>Spiel:</b> Place-ID, Spiel-Link oder Privatserver-Link einfügen. Über <b>Spiele</b> findest du Favoriten, zuletzt gespielte Spiele und die Suche, über <b>Server</b> einen bestimmten Server.</li>
+  <li><b>Spieler beitreten:</b> Der Spieler muss gerade spielen und das Beitreten erlauben.</li>
+  <li><b>Profile:</b> speichert die ausgewählten Accounts zusammen mit dem Spiel. Danach startest du alles mit zwei Klicks.</li>
+  <li><b>Fenster anordnen:</b> zeigt alle Roblox-Fenster nebeneinander. Der Link erscheint, sobald ein Account läuft.</li>
+</ul>
+
+<h2>Auto-Rejoin</h2>
+<p>Der Schalter unten gilt für alle Accounts. Bricht die Verbindung ab, startet der Account nach 3 Sekunden neu. Klappt das nicht, wartet die App vor jedem weiteren Versuch länger und hört nach 5 Fehlversuchen auf. Verlässt du das Spiel selbst, passiert nichts. Die App muss dafür laufen, das Symbol neben der Uhr reicht.</p>
+
+<h2>Sicherheit und Sicherung</h2>
+<ul>
+  <li>Alle Daten liegen verschlüsselt auf diesem PC. Die App spricht nur mit Roblox.</li>
+  <li>In den Einstellungen kannst du ein Master-Passwort festlegen. Vergisst du es, sind die Daten verloren.</li>
+  <li>Für einen neuen PC erstellst du in den Einstellungen eine Sicherung mit eigenem Passwort. Auf dem neuen PC meldest du die Accounts einmal neu an.</li>
+</ul>
+
+<h2>Wenn etwas nicht klappt</h2>
+<table>
+  <tr><th>Problem</th><th>Lösung</th></tr>
+  <tr><td>„Roblox läuft bereits“</td><td>Klicke in der Meldung auf <b>Roblox schließen und fortfahren</b>.</td></tr>
+  <tr><td>Anmeldung abgelaufen</td><td>Klicke in der Zeile auf den Schlüssel und melde dich neu an.</td></tr>
+  <tr><td>„Noch nicht im Spiel“</td><td>Sieh im Roblox-Fenster nach. Oft wartet dort eine Sicherheitsabfrage.</td></tr>
+  <tr><td>Roblox bremst die Starts</td><td>Erhöhe in den Einstellungen die Pause zwischen zwei Starts.</td></tr>
+  <tr><td>Nach einem Roblox-Update startet nichts mehr</td><td>Öffne Roblox einmal über die Webseite, damit es sich aktualisiert. Starte danach die App neu.</td></tr>
+</table>
+
+<h2>Dein Risiko</h2>
+<p>Mehrfachstart und Auto-Rejoin sind keine Funktionen von Roblox. Roblox kann Accounts dafür einschränken oder sperren. Probiere Neues deshalb zuerst mit einem unwichtigen Account aus.</p>
+</body>
+</html>

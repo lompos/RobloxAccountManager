@@ -1,16 +1,12 @@
 # Stand 30.12.2026
 
-## Fertig
-- Liste, Import, Anmeldefenster, Speicher, Mehrfachstart, Startwarteschlange, Auto-Rejoin.
-- Installer (`build/release.ps1`): Installation, Start und Update bei laufender App getestet.
+Version 1.0.0 ist fertig gebaut: `dist/RobloxAccountManager-Setup-1.0.0.exe` (neu bauen mit `build/release.ps1`). Anleitung: `docs/Anleitung.html`.
 
-## Eingebaut, aber noch nicht fertig getestet
-- Startprofile, Spieler beitreten, Fenster anordnen, Abmelden, Menü zum Umbenennen und Löschen von Gruppen.
-- Master-Passwort und Sicherung über die Einstellungen (der Speicher selbst hat bestandene Tests).
-- Deinstallation: Der leere Programmordner blieb stehen. Korrektur steht in `build/installer.iss`, Installer danach noch nicht neu gebaut.
+## Getestet, nur mit erfundenen Daten
+- 249 automatische Tests, dazu Bedienung der App: Liste mit 500 Accounts, Import, Gruppen, Profile, Spielersuche, Master-Passwort, Sicherung.
+- Fenster anordnen mit bis zu 12 Testfenstern.
+- Installation, Update bei laufender App, Deinstallation.
 
 ## Offen
-1. Diese Funktionen in der App prüfen, Fehler beheben, passende Tests ergänzen.
-2. Gesamte Tests ausführen, Installer neu bauen, Installation, Update und Deinstallation erneut prüfen.
-3. Kurze Anleitung schreiben.
-4. Erste echte Anmeldung und erster echter Start durch den Nutzer, am besten mit einem unwichtigen Account.
+- Erste echte Anmeldung und erster echter Start durch den Nutzer, danach zwei Accounts gleichzeitig.
+- Auto-Rejoin bei einem echten Verbindungsabbruch. Bisher nur mit nachgestellten Log-Zeilen geprüft.

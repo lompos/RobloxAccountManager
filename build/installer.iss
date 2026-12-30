@@ -38,8 +38,10 @@ Type: dirifempty; Name: "{app}"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\docs\Anleitung.html"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
+Name: "{userprograms}\{#AppName} Anleitung"; Filename: "{app}\Anleitung.html"
 Name: "{userprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{userdesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
