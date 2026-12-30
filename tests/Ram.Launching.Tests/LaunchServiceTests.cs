@@ -80,7 +80,7 @@ public sealed class LaunchServiceTests
             Logs = new FakeClientLogWatcher();
             Config = new RobloxConfig();
             Time = new FakeTimeProvider(DateTimeOffset.UnixEpoch.AddDays(1));
-            Service = new LaunchService(Source, Api, UriBuilder, Guard, Processes, Logs, Config, Time);
+            Service = new LaunchService(Source, Api, UriBuilder, Guard, Processes, Logs, Config, Time, () => BeforeStart?.Invoke());
             Service.StateChanged += change =>
             {
                 Changes.Enqueue(change);
@@ -98,6 +98,7 @@ public sealed class LaunchServiceTests
         public FakeClientLogWatcher Logs { get; }
         public RobloxConfig Config { get; }
         public FakeTimeProvider Time { get; }
+        public Action? BeforeStart { get; set; }
         public LaunchService Service { get; }
         private readonly ConcurrentDictionary<Guid, AccountStateChange> _last = new();
         public ConcurrentQueue<AccountStateChange> Changes { get; } = new();

@@ -50,6 +50,10 @@ public sealed class RobloxConfig
     /// <summary>Files shared by all clients, relative to %LocalAppData%\Roblox.</summary>
     public string[] SharedStorageFiles { get; set; } = [@"LocalStorage\RobloxCookies.dat", @"LocalStorage\appStorage.json"];
 
+    /// <summary>Settings file of the player in %LocalAppData%\Roblox (not the one of Studio), and the name of the frame rate in it.</summary>
+    public string SettingsFilePattern { get; set; } = @"^GlobalBasicSettings_(\d+)\.xml$";
+    public string FrameRateSetting { get; set; } = "FramerateCap";
+
     /// <summary>Log folder relative to %LocalAppData%\Roblox, and the text patterns (regular expressions) of connection events.</summary>
     public string LogFolder { get; set; } = "logs";
     public string LogFilePattern { get; set; } = "*_Player_*.log";

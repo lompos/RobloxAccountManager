@@ -87,6 +87,19 @@ public sealed class TrayClientTests
     }
 
     [Fact]
+    public async Task Settings_are_written_after_the_tray_client_closed_and_an_error_there_does_not_stop_the_launch()
+    {
+        var account = TestData.Account(defaultTarget: Place(42));
+        using var h = new LaunchServiceTests.Harness(account);
+        h.Processes.AddProcess(visible: false, tray: true);
+        var clientsBefore = -1;
+        h.BeforeStart = () => { clientsBefore = h.Processes.Snapshot().Count; throw new InvalidOperationException(); };
+        h.Service.Enqueue([account.Id], null);
+        await h.AdvanceUntilAsync(() => h.Service.IsRunning(account.Id), TimeSpan.FromSeconds(30));
+        Assert.Equal(0, clientsBefore);
+    }
+
+    [Fact]
     public async Task Rejoin_works_although_the_closed_client_leaves_a_tray_client_behind()
     {
         var account = TestData.Account(defaultTarget: Place(42));

@@ -39,6 +39,8 @@ public sealed partial class LaunchService : ILaunchService
     private readonly IClientLogWatcher _logs;
     private readonly RobloxConfig _config;
     private readonly TimeProvider _time;
+    /// <summary>Runs right before a client starts, when no idle client can overwrite the Roblox settings any more.</summary>
+    private readonly Action? _beforeStart;
     private readonly Queue<WorkItem> _frontQueue = new();
     private readonly Queue<WorkItem> _queue = new();
     private readonly object _queueSync = new();
@@ -62,7 +64,8 @@ public sealed partial class LaunchService : ILaunchService
         IRobloxProcesses processes,
         IClientLogWatcher logs,
         RobloxConfig config,
-        TimeProvider? time = null)
+        TimeProvider? time = null,
+        Action? beforeStart = null)
     {
         _source = source ?? throw new ArgumentNullException(nameof(source));
         _api = api ?? throw new ArgumentNullException(nameof(api));
@@ -72,6 +75,7 @@ public sealed partial class LaunchService : ILaunchService
         _logs = logs ?? throw new ArgumentNullException(nameof(logs));
         _config = config ?? throw new ArgumentNullException(nameof(config));
         _time = time ?? TimeProvider.System;
+        _beforeStart = beforeStart;
         _workerTask = Task.Run(WorkerLoopAsync);
         _monitorTask = Task.Run(MonitorLoopAsync);
     }
@@ -541,6 +545,8 @@ public sealed partial class LaunchService : ILaunchService
         await WaitForLaunchPauseAsync(launchToken).ConfigureAwait(false);
         ThrowIfStale(state, item, launchToken);
         await CloseIdleTrayClientsAsync(launchToken).ConfigureAwait(false);
+        try { _beforeStart?.Invoke(); }
+        catch (Exception) { } // Optional settings never stop a launch.
         ThrowIfStale(state, item, launchToken);
 
         // No await is allowed between the one-time ticket and Start. The process

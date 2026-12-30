@@ -127,6 +127,14 @@ public sealed class AppSettings
     public int RejoinDelaySeconds { get; set; } = 3;
     /// <summary>Failed attempts in a row before rejoining stops for an account.</summary>
     public int RejoinMaxAttempts { get; set; } = 5;
+    /// <summary>Free the RAM of a Roblox client whenever it uses more than MemoryLimitMb.</summary>
+    public bool LimitMemory { get; set; } = false;
+    public int MemoryLimitMb { get; set; } = 1000;
+    public bool LimitFps { get; set; } = false;
+    public int FpsLimit { get; set; } = 30;
+    /// <summary>All limits the app wrote since it was turned on, and the value of the user from before. Empty when the app changed nothing.</summary>
+    public List<int> FpsWritten { get; set; } = [];
+    public int? FpsBefore { get; set; }
     public double WindowWidth { get; set; } = 1240;
     public double WindowHeight { get; set; } = 780;
 }

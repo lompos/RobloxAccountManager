@@ -11,7 +11,7 @@ Manage many of your own Roblox accounts in one place and launch them quickly, se
 - English is the default language, German can be chosen in the settings.
 
 ## Left out on purpose
-Captcha solver, mass login, account creation, anti-AFK, macros, changes to the Roblox client, its memory or its process, closing handles of other processes, hiding from Roblox, telemetry, automatic updates.
+Captcha solver, mass login, account creation, anti-AFK, macros, changes to the Roblox client or the content of its memory, closing handles of other processes, hiding from Roblox, telemetry, automatic updates.
 
 ## Ways to run several clients
 1. Hold the names in the main program: simple, but lost when the app crashes or closes.
@@ -40,6 +40,14 @@ Captcha solver, mass login, account creation, anti-AFK, macros, changes to the R
 
 ## Launching
 One account after another: check the guard, get the session, resolve the target, get the ticket, start the client, wait for a stable window, minimum pause, next account. The process is matched through its unique `launchtime`. The client log or Roblox presence confirms that an account is in a game. When Roblox asks for a verification or limits requests, the queue waits.
+
+## RAM and FPS limits
+Both are off by default and apply to all Roblox windows.
+- **RAM:** when a client uses more than the limit, Windows is asked to empty its working set (`K32EmptyWorkingSet`). Pages the client still needs come back by themselves. A hard limit through a job object was rejected, because the client would crash there. Checked every 5 seconds, at most one trim per client every 30 seconds, none in the first 30 seconds.
+- **FPS:** `FramerateCap` in `GlobalBasicSettings_13.xml`. Fast flags no longer work for this, Roblox has only accepted flags from its allowlist since September 2025. Roblox saves the file when a client closes, so the value is written again right before every launch. The previous value is remembered and comes back when the limit is turned off.
+
+## Arranging windows
+The minimum size comes from the game window itself, Windows asks it whenever its size changes. The app resizes with `SWP_NOSENDCHANGING`, which skips that question. If the game goes back to a larger size, the windows overlap evenly.
 
 ## Auto-rejoin
 One switch for all accounts, on by default. The account launches again 3 seconds after a connection loss.

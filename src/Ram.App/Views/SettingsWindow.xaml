@@ -4,6 +4,11 @@
         xmlns:l="clr-namespace:Ram.App.Services"
         Title="{l:T 'Settings'}" Width="580" Height="740" MinWidth="480" MinHeight="420" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Style="{StaticResource Ram.Window}">
+  <Window.Resources>
+    <Style x:Key="Optional" TargetType="DockPanel">
+      <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45" /></Trigger></Style.Triggers>
+    </Style>
+  </Window.Resources>
   <DockPanel Margin="24,20">
     <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
       <Button DockPanel.Dock="Right" Content="{l:T 'Done'}" IsDefault="True" IsCancel="True" MinWidth="96" />
@@ -38,6 +43,20 @@
         <TextBlock Text="{l:T 'Keeps accounts that run at the same time from overwriting each other. Only turn it off if switching games causes problems. Applies after the next restart of the app.'}" Style="{StaticResource Ram.Note}" />
         <TextBlock Text="{l:T 'Auto-rejoin stops after this many failed attempts in a row'}" Style="{StaticResource Ram.Label}" />
         <ComboBox x:Name="AttemptsBox" Width="96" HorizontalAlignment="Left" AutomationProperties.Name="{l:T 'Auto-rejoin attempts'}" />
+
+        <TextBlock Text="{l:T 'Performance'}" Style="{StaticResource Ram.Title}" FontSize="18" Margin="0,26,0,0" />
+        <CheckBox x:Name="MemoryBox" Content="{l:T 'Limit RAM per Roblox window'}" Margin="0,12,0,0" />
+        <DockPanel Style="{StaticResource Optional}" IsEnabled="{Binding IsChecked, ElementName=MemoryBox}">
+          <TextBlock x:Name="MemoryText" DockPanel.Dock="Right" Width="96" TextAlignment="Right" VerticalAlignment="Center" />
+          <Slider x:Name="MemorySlider" Minimum="200" Maximum="4000" TickFrequency="100" LargeChange="100" SmallChange="100" IsSnapToTickEnabled="True" ValueChanged="OnMemoryChanged" AutomationProperties.Name="{l:T 'Limit RAM per Roblox window'}" />
+        </DockPanel>
+        <TextBlock Text="{l:T 'When a window uses more, its RAM is cleared and the game keeps running. If the game really needs more than the limit, it can stutter.'}" Style="{StaticResource Ram.Note}" />
+        <CheckBox x:Name="FpsBox" Content="{l:T 'Limit FPS'}" Margin="0,12,0,0" />
+        <DockPanel Style="{StaticResource Optional}" IsEnabled="{Binding IsChecked, ElementName=FpsBox}">
+          <TextBlock x:Name="FpsText" DockPanel.Dock="Right" Width="96" TextAlignment="Right" VerticalAlignment="Center" />
+          <Slider x:Name="FpsSlider" Minimum="5" Maximum="240" TickFrequency="5" LargeChange="5" SmallChange="5" IsSnapToTickEnabled="True" ValueChanged="OnFpsChanged" AutomationProperties.Name="{l:T 'Limit FPS'}" />
+        </DockPanel>
+        <TextBlock Text="{l:T 'Fewer FPS need less CPU. Values below 60 work too, although the Roblox menu does not offer them. Applies to every Roblox window from its next launch.'}" Style="{StaticResource Ram.Note}" />
 
         <TextBlock Text="{l:T 'Security'}" Style="{StaticResource Ram.Title}" FontSize="18" Margin="0,26,0,0" />
         <TextBlock x:Name="PasswordInfo" Style="{StaticResource Ram.Text}" Margin="0,8,0,0" />

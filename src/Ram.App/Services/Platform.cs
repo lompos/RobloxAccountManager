@@ -17,6 +17,11 @@ public static class AppPaths
     public static string DataFolder { get; } = Directory.CreateDirectory(TestFolder ?? Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RobloxAccountManager")).FullName;
 
+    /// <summary>Where Roblox keeps its settings.</summary>
+    public static string RobloxFolder => TestFolder is null
+        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Roblox")
+        : Path.Combine(TestFolder, "Roblox");
+
     public static string ImageCache => Path.Combine(DataFolder, "images");
     public static string BrowserFolder => Path.Combine(DataFolder, "browser");
     public static string LanguageFile => Path.Combine(DataFolder, "language.txt");

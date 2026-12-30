@@ -23,6 +23,8 @@ public partial class SettingsWindow : Window
         {
             AppLanguage.Set((string)((ComboBoxItem)LanguageBox.SelectedItem).Tag);
             DelayText.Text = FormatDelay(DelaySlider.Value);
+            MemoryText.Text = FormatMemory(MemorySlider.Value);
+            FpsText.Text = FormatFps(FpsSlider.Value);
             Message.Text = "";
             ShowPasswordState();
         };
@@ -38,6 +40,10 @@ public partial class SettingsWindow : Window
         DelaySlider.Value = Settings.LaunchDelaySeconds;
         AttemptsBox.ItemsSource = new[] { 1, 3, 5, 10, 20 };
         AttemptsBox.SelectedItem = Settings.RejoinMaxAttempts;
+        MemoryBox.IsChecked = Settings.LimitMemory;
+        MemorySlider.Value = Settings.MemoryLimitMb;
+        FpsBox.IsChecked = Settings.LimitFps;
+        FpsSlider.Value = Settings.FpsLimit;
         ShowPasswordState();
     }
 
@@ -49,7 +55,19 @@ public partial class SettingsWindow : Window
         if (DelayText is not null) DelayText.Text = FormatDelay(e.NewValue);
     }
 
+    private void OnMemoryChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (MemoryText is not null) MemoryText.Text = FormatMemory(e.NewValue);
+    }
+
+    private void OnFpsChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (FpsText is not null) FpsText.Text = FormatFps(e.NewValue);
+    }
+
     private static string FormatDelay(double seconds) => L.F($"{seconds:0} seconds");
+    private static string FormatMemory(double megabytes) => $"{megabytes:0} MB";
+    private static string FormatFps(double fps) => $"{fps:0} FPS";
 
     protected override void OnClosing(CancelEventArgs e)
     {
@@ -59,10 +77,15 @@ public partial class SettingsWindow : Window
         Settings.ProtectSharedStorage = StorageBox.IsChecked == true;
         Settings.LaunchDelaySeconds = (int)DelaySlider.Value;
         Settings.RejoinMaxAttempts = AttemptsBox.SelectedItem as int? ?? Settings.RejoinMaxAttempts;
+        Settings.LimitMemory = MemoryBox.IsChecked == true;
+        Settings.MemoryLimitMb = (int)MemorySlider.Value;
+        Settings.LimitFps = FpsBox.IsChecked == true;
+        Settings.FpsLimit = (int)FpsSlider.Value;
         _ = _vm.GuardedAsync(async () =>
         {
             Autostart.Set(Settings.StartWithWindows);
             await _vm.Services.Accounts.SaveSettingsAsync();
+            await _vm.Services.ApplyFpsLimitAsync();
         });
     }
 

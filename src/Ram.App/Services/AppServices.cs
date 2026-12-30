@@ -20,7 +20,9 @@ public sealed class AppServices : IAsyncDisposable
         Api = api;
         Processes = new RobloxProcesses(Config);
         _guard = new InstanceGuard(Config, Processes, () => Program.StartGuardProcess(Accounts.Settings.ProtectSharedStorage), AppPaths.InstanceName);
-        _launcher = new LaunchService(Accounts, api, new LaunchUriBuilder(Config), _guard, Processes, new ClientLogWatcher(Config), Config);
+        _launcher = new LaunchService(Accounts, api, new LaunchUriBuilder(Config), _guard, Processes, new ClientLogWatcher(Config), Config, beforeStart: ApplyFpsLimitBeforeStart);
+        _frameRate = new FrameRateLimit(Config, AppPaths.RobloxFolder);
+        _memory = new MemoryLimiter(() => Accounts.Settings, Processes);
         Games = new GameService(Store, Api);
         Images = new ImageCache(Config);
         _api = api;
@@ -29,6 +31,8 @@ public sealed class AppServices : IAsyncDisposable
     private readonly RobloxApi _api;
     private readonly InstanceGuard _guard;
     private readonly LaunchService _launcher;
+    private readonly FrameRateLimit _frameRate;
+    private readonly MemoryLimiter _memory;
 
     public RobloxConfig Config { get; }
     public IAccountStore Store { get; }
@@ -44,9 +48,23 @@ public sealed class AppServices : IAsyncDisposable
 
     public Task RestoreRunningClientsAsync() => _launcher.RestoreAsync([.. Accounts.All]);
 
+    /// <summary>Brings the FPS limit into the Roblox settings, or takes it back out. It applies to clients started from now on.</summary>
+    public Task ApplyFpsLimitAsync() => Task.Run(async () =>
+    {
+        if (_frameRate.Apply(Accounts.Settings, Processes.List().Count > 0)) await Accounts.SaveSettingsAsync().ConfigureAwait(false);
+    });
+
+    private void ApplyFpsLimitBeforeStart()
+    {
+        // The launch matters more than the limit, so an error is only written to the log.
+        try { ApplyFpsLimitAsync().GetAwaiter().GetResult(); }
+        catch (Exception e) { AppLog.Error("fps", e); }
+    }
+
     public async ValueTask DisposeAsync()
     {
         await _launcher.DisposeAsync().ConfigureAwait(false);
+        await _memory.DisposeAsync().ConfigureAwait(false);
         _guard.Dispose();
         _api.Dispose();
         Images.Dispose();

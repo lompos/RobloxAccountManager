@@ -13,15 +13,20 @@ public static partial class WindowArranger
         var windows = processIds.Order().Select(FindWindow).Where(h => h != 0).ToList();
         if (windows.Count == 0) return 0;
         var (columns, rows) = GridFor(windows.Count, area.Width, area.Height);
+        foreach (var window in windows)
+        {
+            ShowWindow(window, Restore);
+            // Without the "changing" message, the window is not asked for its minimum size and can become smaller than that.
+            SetWindowPos(window, 0, area.X, area.Y, area.Width / columns, area.Height / rows, NoZOrder | NoActivate | NoSendChanging);
+        }
+        Thread.Sleep(SettleTime);
         for (var i = 0; i < windows.Count; i++)
         {
-            ShowWindow(windows[i], Restore);
-            SetWindowPos(windows[i], 0, area.X, area.Y, area.Width / columns, area.Height / rows, NoZOrder | NoActivate);
-            // The game may insist on a larger window. Then the windows overlap evenly instead of leaving the screen.
+            // The game may still go back to a larger window. Then the windows overlap evenly instead of leaving the screen.
             GetWindowRect(windows[i], out var real);
             SetWindowPos(windows[i], 0,
                 area.X + Offset(i % columns, columns, area.Width, real.Right - real.Left),
-                area.Y + Offset(i / columns, rows, area.Height, real.Bottom - real.Top), 0, 0, NoZOrder | NoActivate | NoSize);
+                area.Y + Offset(i / columns, rows, area.Height, real.Bottom - real.Top), 0, 0, NoZOrder | NoActivate | NoSize | NoSendChanging);
         }
         return windows.Count;
     }
@@ -48,7 +53,8 @@ public static partial class WindowArranger
     }
 
     private const int Restore = 9;
-    private const uint NoSize = 0x1, NoZOrder = 0x4, NoActivate = 0x10;
+    private const uint NoSize = 0x1, NoZOrder = 0x4, NoActivate = 0x10, NoSendChanging = 0x400;
+    private static readonly TimeSpan SettleTime = TimeSpan.FromMilliseconds(300);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Rect { public int Left, Top, Right, Bottom; }

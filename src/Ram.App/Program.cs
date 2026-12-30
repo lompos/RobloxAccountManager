@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using Ram.App.Services;
 using Ram.Core;
 using Ram.Guard;
@@ -42,6 +43,8 @@ public static class Program
 
     public static bool StartGuardProcess(bool protectSharedStorage)
     {
+        // Any other program that loads this code would not know "--guard" and could start itself again without end.
+        if (!string.Equals(Path.GetFileNameWithoutExtension(Environment.ProcessPath), typeof(Program).Assembly.GetName().Name, StringComparison.OrdinalIgnoreCase)) return false;
         try
         {
             var info = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false, CreateNoWindow = true };
