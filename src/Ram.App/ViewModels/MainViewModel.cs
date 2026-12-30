@@ -19,6 +19,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly List<AccountRow> _rowList = [];
     private readonly DispatcherTimer _refreshTimer;
     private List<AccountGroup> _groups = [];
+    private List<LaunchProfile> _profiles = [];
     private IReadOnlyList<AccountRow> _selection = [];
     private bool _settingTarget;
 
@@ -39,6 +40,7 @@ public sealed partial class MainViewModel : ObservableObject
     public ListCollectionView View { get; }
     public ObservableCollection<FilterItem> Filters { get; } = [];
     public IReadOnlyList<AccountGroup> Groups => _groups;
+    public IReadOnlyList<LaunchProfile> Profiles => _profiles;
     public AppServices Services => _services;
 
     public IReadOnlyList<SortOption> SortOptions { get; } =
@@ -65,6 +67,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] public partial string LaunchLabel { get; set; } = "Starten";
     [ObservableProperty] public partial string SelectionText { get; set; } = "";
     [ObservableProperty] public partial bool HasQueue { get; set; }
+    [ObservableProperty] public partial bool HasRunning { get; set; }
 
     private const string HomeHint = "Ohne Angabe startet das Standardspiel des Accounts oder die Roblox-Startseite.";
 
@@ -85,21 +88,12 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(AutoRejoin));
         await _services.Games.LoadAsync();
         _groups = await _services.Store.LoadDocumentAsync<List<AccountGroup>>(DocumentKeys.Groups) ?? [];
+        _profiles = await _services.Store.LoadDocumentAsync<List<LaunchProfile>>(DocumentKeys.Profiles) ?? [];
         RebuildFilters();
         ReloadRows();
         if (_services.Store.RecoveryNotice is { } notice) ShowNotice(notice);
         _ = GuardedAsync(PrepareRobloxAsync);
         _ = LoadAvatarsAsync();
-    }
-
-    /// <summary>Removes everything readable when the app is locked.</summary>
-    public void Clear()
-    {
-        _rows.Clear();
-        _rowList.Clear();
-        View.Refresh();
-        _services.Accounts.Clear();
-        _services.Games.Clear();
     }
 
     private async Task PrepareRobloxAsync()
@@ -182,6 +176,7 @@ public sealed partial class MainViewModel : ObservableObject
         IsEmpty = _rowList.Count == 0;
         NothingFound = !IsEmpty && View.IsEmpty;
         HasQueue = _rowList.Any(r => r.Status == AccountStatus.Queued);
+        HasRunning = _rowList.Any(r => r.IsRunning);
         UpdateSelectionTexts();
     }
 
@@ -327,7 +322,7 @@ public sealed partial class MainViewModel : ObservableObject
         LaunchTargetKind.Place => "Beliebiger öffentlicher Server",
         LaunchTargetKind.Server => "Ein bestimmter Server",
         LaunchTargetKind.PrivateServer => "Privatserver",
-        _ => "Dem Server dieses Spielers beitreten",
+        _ => "Startet im Server dieses Spielers. Er muss gerade spielen und das Beitreten erlauben.",
     };
 
     [RelayCommand]
@@ -343,7 +338,9 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void Launch() => LaunchRows(Selection);
 
-    public void LaunchRows(IReadOnlyList<AccountRow> rows)
+    public void LaunchRows(IReadOnlyList<AccountRow> rows) => LaunchRows(rows, Target);
+
+    private void LaunchRows(IReadOnlyList<AccountRow> rows, LaunchTarget? target)
     {
         if (rows.Count == 0)
         {
@@ -366,9 +363,58 @@ public sealed partial class MainViewModel : ObservableObject
             ShowNotice(open.Count == 1 ? $"{open[0].Title} läuft bereits oder startet gerade." : $"{open.Count} Accounts laufen bereits oder starten gerade.",
                 "Klicke zuerst auf Stoppen, wenn du das Spiel wechseln möchtest.");
         if (ready.Count == 0) return;
-        _services.Launcher.Enqueue([.. ready.Select(r => r.Id)], Target);
-        if (Target is { } target) _ = GuardedAsync(() => _services.Games.RememberAsync(target, played: true));
+        _services.Launcher.Enqueue([.. ready.Select(r => r.Id)], target);
+        if (target is not null) _ = GuardedAsync(() => _services.Games.RememberAsync(target, played: true));
     }
+
+    /// <summary>Saves the selected accounts together with the current game. The same name replaces the old profile.</summary>
+    public Task SaveProfileAsync(string name) => GuardedAsync(async () =>
+    {
+        var profile = new LaunchProfile { Name = name, AccountIds = [.. Selection.Select(r => r.Id)], Target = Target is { } t ? t with { DisplayName = TargetText.Trim() } : null };
+        _profiles = [.. _profiles.Where(p => !p.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase)).Append(profile).OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)];
+        await _services.Store.SaveDocumentAsync(DocumentKeys.Profiles, _profiles);
+        ShowNotice($"Profil „{name}“ gespeichert.", "Über „Profile“ startest du es mit zwei Klicks.");
+    });
+
+    public Task DeleteProfileAsync(LaunchProfile profile) => GuardedAsync(async () =>
+    {
+        _profiles = [.. _profiles.Where(p => p.Id != profile.Id)];
+        await _services.Store.SaveDocumentAsync(DocumentKeys.Profiles, _profiles);
+    });
+
+    public void LaunchProfile(LaunchProfile profile)
+    {
+        var rows = profile.AccountIds.Where(_rows.ContainsKey).Select(id => _rows[id]).ToList();
+        if (rows.Count == 0)
+        {
+            ShowNotice($"Im Profil „{profile.Name}“ ist kein Account mehr.", "Lösche das Profil und speichere es mit neuen Accounts.");
+            return;
+        }
+        SetTarget(profile.Target, profile.Target?.DisplayName ?? "");
+        LaunchRows(rows, profile.Target);
+    }
+
+    public Task JoinPlayerAsync(string username) => GuardedAsync(async () =>
+    {
+        var user = await Task.Run(() => _services.Api.FindUserAsync(username));
+        if (user is null)
+        {
+            ShowNotice($"Der Spieler „{username}“ wurde nicht gefunden.", "Gib den Benutzernamen ein, nicht den Anzeigenamen.");
+            return;
+        }
+        var name = $"Spieler {user.Name}";
+        SetTarget(new LaunchTarget { Kind = LaunchTargetKind.FollowUser, FollowUserId = user.Id, DisplayName = name }, name);
+    });
+
+    public Task SignOutAsync(IReadOnlyList<AccountRow> rows) => ForEachAsync(rows.Where(r => r.Account.HasSession), r => _services.Accounts.RemoveSessionAsync(r.Id));
+
+    [RelayCommand]
+    private Task ArrangeWindowsAsync() => GuardedAsync(async () =>
+    {
+        var clients = _services.Launcher.RunningClients.Values.ToList();
+        var area = System.Windows.Forms.Screen.FromPoint(System.Windows.Forms.Cursor.Position).WorkingArea;
+        if (await Task.Run(() => WindowArranger.Arrange(clients, area)) == 0) ShowNotice("Gerade ist kein Roblox-Fenster offen.");
+    });
 
     [RelayCommand]
     private void CancelQueue() => _services.Launcher.CancelQueue();

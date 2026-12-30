@@ -1,4 +1,4 @@
-﻿using Ram.ClientLog;
+using Ram.ClientLog;
 using Ram.Core;
 using Ram.Guard;
 using Ram.Import;
@@ -65,8 +65,6 @@ public sealed class GameService(IAccountStore store, IRobloxApi api)
     public IReadOnlyList<GameEntry> Recent => [.. _games.Where(g => g.LastPlayedAt is not null).OrderByDescending(g => g.LastPlayedAt)];
 
     public async Task LoadAsync() => _games = await store.LoadDocumentAsync<List<GameEntry>>(DocumentKeys.Games) ?? [];
-
-    public void Clear() => _games = [];
 
     /// <summary>Name and icon come later from Roblox; a failure there does not matter.</summary>
     public async Task<GameEntry> RememberAsync(LaunchTarget target, bool? favorite = null, bool played = false)

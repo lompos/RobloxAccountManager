@@ -152,6 +152,7 @@ public partial class MainWindow : Window
         }
         var single = rows.Count == 1;
         StopItem.IsEnabled = rows.Any(r => r.CanStop);
+        SignOutItem.IsEnabled = rows.Any(r => r.Account.HasSession);
         BrowserItem.IsEnabled = single && rows[0].Account.HasSession;
         CopyNameItem.IsEnabled = EditItem.IsEnabled = single;
         CopyPasswordItem.IsEnabled = single && rows[0].Account.HasPassword;
@@ -175,6 +176,14 @@ public partial class MainWindow : Window
     private void OnLaunchRows(object sender, RoutedEventArgs e) => _vm.LaunchRows(Selected);
     private void OnStopRows(object sender, RoutedEventArgs e) => _ = _vm.StopAsync(Selected);
     private void OnCheckSessions(object sender, RoutedEventArgs e) => _ = _vm.GuardedAsync(() => _vm.CheckSessionsAsync(Selected));
+
+    private void OnSignOut(object sender, RoutedEventArgs e)
+    {
+        var rows = Selected;
+        if (MessageDialog.Confirm(this, rows.Count == 1 ? $"„{rows[0].Title}“ abmelden?" : $"{rows.Count} Accounts abmelden?",
+            "Die App vergisst die Anmeldung. Zugangsdaten bleiben gespeichert, zum Starten meldest du dich neu an.", "Abmelden"))
+            _ = _vm.SignOutAsync(rows);
+    }
 
     private void OnSignIn(object sender, RoutedEventArgs e) => SignIn(Selected);
 
@@ -350,6 +359,41 @@ public partial class MainWindow : Window
     {
         var window = new GamesWindow(Services) { Owner = this };
         if (window.ShowDialog() == true && window.Chosen is { } game) _vm.SetTarget(game.Target, game.Name);
+    }
+
+    private void OnJoinPlayer(object sender, RoutedEventArgs e)
+    {
+        if (PromptDialog.Ask(this, "Spieler beitreten", "Benutzername des Spielers", "", "Übernehmen") is { } name) _ = _vm.JoinPlayerAsync(name);
+    }
+
+    private void OnProfiles(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { PlacementTarget = ProfilesLink, Placement = System.Windows.Controls.Primitives.PlacementMode.Top };
+        foreach (var profile in _vm.Profiles)
+        {
+            var item = new MenuItem { Header = $"{profile.Name.Replace("_", "__")} starten", InputGestureText = profile.AccountIds.Count == 1 ? "1 Account" : $"{profile.AccountIds.Count} Accounts" };
+            item.Click += (_, _) => _vm.LaunchProfile(profile);
+            menu.Items.Add(item);
+        }
+        if (menu.Items.Count > 0) menu.Items.Add(new Separator());
+        var save = new MenuItem { Header = "Auswahl als Profil speichern", IsEnabled = _vm.Selection.Count > 0 && !_vm.TargetInvalid };
+        save.Click += (_, _) =>
+        {
+            if (PromptDialog.Ask(this, "Profil speichern", "Name für die ausgewählten Accounts und das Spiel", "", "Speichern") is { } name) _ = _vm.SaveProfileAsync(name);
+        };
+        menu.Items.Add(save);
+        if (_vm.Profiles.Count > 0)
+        {
+            var delete = new MenuItem { Header = "Profil löschen" };
+            foreach (var profile in _vm.Profiles)
+            {
+                var item = new MenuItem { Header = profile.Name.Replace("_", "__") };
+                item.Click += (_, _) => _ = _vm.DeleteProfileAsync(profile);
+                delete.Items.Add(item);
+            }
+            menu.Items.Add(delete);
+        }
+        menu.IsOpen = true;
     }
 
     private void OnServers(object sender, RoutedEventArgs e)

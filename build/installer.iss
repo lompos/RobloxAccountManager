@@ -33,6 +33,9 @@ Name: "desktopicon"; Description: "Symbol auf dem Desktop anlegen"; Flags: unche
 ; Files of an older version must not mix with the new ones.
 Type: filesandordirs; Name: "{app}\*"; Check: IsOwnFolder
 
+[UninstallDelete]
+Type: dirifempty; Name: "{app}"
+
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 

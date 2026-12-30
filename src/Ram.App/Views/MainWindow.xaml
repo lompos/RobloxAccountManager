@@ -22,7 +22,13 @@
       </StackPanel>
       <ListBox x:Name="FilterList" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}"
                Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-               AutomationProperties.Name="Ansichten und Gruppen">
+               AutomationProperties.Name="Ansichten und Gruppen" ContextMenuOpening="OnFilterMenuOpening">
+        <ListBox.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="Gruppe umbenennen" Click="OnRenameGroup" />
+            <MenuItem Header="Gruppe löschen" Click="OnDeleteGroup" />
+          </ContextMenu>
+        </ListBox.ContextMenu>
         <ListBox.ItemContainerStyle>
           <Style TargetType="ListBoxItem">
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -121,6 +127,7 @@
               <MenuItem Header="Anmelden" Click="OnSignIn" />
               <MenuItem Header="Im Browser öffnen" Click="OnOpenBrowser" x:Name="BrowserItem" />
               <MenuItem Header="Anmeldung prüfen" Click="OnCheckSessions" />
+              <MenuItem Header="Abmelden" Click="OnSignOut" x:Name="SignOutItem" />
               <Separator />
               <MenuItem Header="In Gruppe verschieben" x:Name="GroupMenu" />
               <Separator />
@@ -246,7 +253,14 @@
                 </Style>
               </TextBlock.Style>
             </TextBlock>
-            <CheckBox Grid.Row="2" Grid.ColumnSpan="3" IsChecked="{Binding AutoRejoin}" Margin="0,4,0,0" Content="Auto-Rejoin für alle Accounts" ToolTip="Verbindet 3 Sekunden nach einem Verbindungsabbruch neu" />
+            <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,4,0,0">
+              <TextBlock Margin="0,0,16,0" Visibility="{Binding HasRunning, Converter={StaticResource Visible}}">
+                <Hyperlink Command="{Binding ArrangeWindowsCommand}" Foreground="{DynamicResource Ram.Accent}" ToolTip="Alle Roblox-Fenster nebeneinander zeigen">Fenster anordnen</Hyperlink>
+              </TextBlock>
+              <TextBlock Margin="0,0,16,0"><Hyperlink Click="OnJoinPlayer" Foreground="{DynamicResource Ram.Accent}" ToolTip="In den Server eines Spielers starten">Spieler beitreten</Hyperlink></TextBlock>
+              <TextBlock x:Name="ProfilesLink"><Hyperlink Click="OnProfiles" Foreground="{DynamicResource Ram.Accent}" ToolTip="Gespeicherte Accounts mit Spiel starten">Profile</Hyperlink></TextBlock>
+            </StackPanel>
+            <CheckBox Grid.Row="2" IsChecked="{Binding AutoRejoin}" Margin="0,4,0,0" Content="Auto-Rejoin für alle Accounts" ToolTip="Verbindet 3 Sekunden nach einem Verbindungsabbruch neu" />
             <DockPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,7,0,0" HorizontalAlignment="Right">
               <TextBlock DockPanel.Dock="Right" Margin="12,0,0,0" Visibility="{Binding HasQueue, Converter={StaticResource Visible}}">
                 <Hyperlink Command="{Binding CancelQueueCommand}" Foreground="{DynamicResource Ram.Accent}">Warteschlange leeren</Hyperlink>

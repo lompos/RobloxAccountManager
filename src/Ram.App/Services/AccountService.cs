@@ -32,13 +32,6 @@ public sealed class AccountService(IAccountStore store) : ILaunchAccountSource
         foreach (var a in accounts) _accounts[a.Id] = a;
     }
 
-    /// <summary>Drops everything readable from memory when the vault is locked.</summary>
-    public void Clear()
-    {
-        _accounts.Clear();
-        _sessions.Clear();
-    }
-
     public Task SaveSettingsAsync() => store.SaveDocumentAsync(DocumentKeys.Settings, Settings);
 
     public async Task UpdateAsync(Guid id, Action<Account> change)
