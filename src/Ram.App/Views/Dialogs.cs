@@ -54,8 +54,8 @@ public sealed class MessageDialog : SimpleDialog
         heading.FontWeight = FontWeights.SemiBold;
         Body.Children.Add(heading);
         Body.Children.Add(Text(hint, top: 8));
-        if (confirm is null) AddButtons(Action("Schließen", Close, primary: true));
-        else AddButtons(Action("Abbrechen", Close), Action(confirm, () => { _confirmed = true; Close(); }, primary: true));
+        if (confirm is null) AddButtons(Action(L.T("Close"), Close, primary: true));
+        else AddButtons(Action(L.T("Cancel"), Close), Action(confirm, () => { _confirmed = true; Close(); }, primary: true));
     }
 
     public static void Show(Window? owner, string message, string hint) => new MessageDialog(owner, message, hint, null).ShowDialog();
@@ -78,7 +78,7 @@ public sealed class PromptDialog : SimpleDialog
         Body.Children.Add(Text(label));
         box.Margin = new Thickness(0, 8, 0, 0);
         Body.Children.Add(box);
-        AddButtons(Action("Abbrechen", Close), Action(confirm, () =>
+        AddButtons(Action(L.T("Cancel"), Close), Action(confirm, () =>
         {
             if (box.Text.Trim().Length == 0) return;
             _result = box.Text.Trim();
@@ -101,10 +101,10 @@ public sealed class AddAccountDialog : SimpleDialog
 {
     private AddAccountChoice _choice;
 
-    private AddAccountDialog(Window owner) : base(owner, "Account hinzufügen")
+    private AddAccountDialog(Window owner) : base(owner, L.T("Add account"))
     {
-        Body.Children.Add(Text("Melde dich auf der offiziellen Roblox-Seite an. Oder speichere erst nur die Zugangsdaten und melde dich später an."));
-        AddButtons(Action("Nur speichern", () => Choose(AddAccountChoice.Manual)), Action("Bei Roblox anmelden", () => Choose(AddAccountChoice.SignIn), primary: true));
+        Body.Children.Add(Text(L.T("Sign in on the official Roblox page. Or just save the credentials for now and sign in later.")));
+        AddButtons(Action(L.T("Save only"), () => Choose(AddAccountChoice.Manual)), Action(L.T("Sign in to Roblox"), () => Choose(AddAccountChoice.SignIn), primary: true));
     }
 
     private void Choose(AddAccountChoice choice)
@@ -124,17 +124,17 @@ public sealed class AddAccountDialog : SimpleDialog
 /// <summary>Asks for the master password at startup or after locking.</summary>
 public sealed class UnlockWindow : SimpleDialog
 {
-    public UnlockWindow(IAccountStore store) : base(null, "Roblox Account Manager entsperren")
+    public UnlockWindow(IAccountStore store) : base(null, L.T("Unlock Roblox Account Manager"))
     {
         var box = new PasswordBox { Margin = new Thickness(0, 8, 0, 0) };
         var error = Text("", top: 8);
         error.SetResourceReference(TextBlock.ForegroundProperty, "Ram.Danger");
         error.Visibility = Visibility.Collapsed;
-        Body.Children.Add(Text("Master-Passwort"));
+        Body.Children.Add(Text(L.T("Master password")));
         Body.Children.Add(box);
         Body.Children.Add(error);
         Button unlock = null!;
-        unlock = Action("Entsperren", async () =>
+        unlock = Action(L.T("Unlock"), async () =>
         {
             unlock.IsEnabled = false;
             try
@@ -144,7 +144,7 @@ public sealed class UnlockWindow : SimpleDialog
                     DialogResult = true;
                     return;
                 }
-                error.Text = "Das Passwort stimmt nicht.";
+                error.Text = L.T("The password is wrong.");
             }
             catch (RamException e) { error.Text = $"{e.Message} {e.Hint}"; }
             error.Visibility = Visibility.Visible;
@@ -152,7 +152,7 @@ public sealed class UnlockWindow : SimpleDialog
             box.SelectAll();
             box.Focus();
         }, primary: true);
-        AddButtons(Action("Beenden", Close), unlock);
+        AddButtons(Action(L.T("Exit"), Close), unlock);
         Loaded += (_, _) => box.Focus();
     }
 }

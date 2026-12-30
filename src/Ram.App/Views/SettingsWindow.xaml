@@ -1,59 +1,66 @@
 <Window x:Class="Ram.App.Views.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Einstellungen" Width="580" Height="740" MinWidth="480" MinHeight="420" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        xmlns:l="clr-namespace:Ram.App.Services"
+        Title="{l:T 'Settings'}" Width="580" Height="740" MinWidth="480" MinHeight="420" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Style="{StaticResource Ram.Window}">
   <DockPanel Margin="24,20">
     <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
-      <Button DockPanel.Dock="Right" Content="Fertig" IsDefault="True" IsCancel="True" MinWidth="96" />
+      <Button DockPanel.Dock="Right" Content="{l:T 'Done'}" IsDefault="True" IsCancel="True" MinWidth="96" />
       <TextBlock x:Name="Message" Style="{StaticResource Ram.Text}" VerticalAlignment="Center" Margin="0,0,12,0" AutomationProperties.LiveSetting="Polite" />
     </DockPanel>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
       <StackPanel Margin="0,0,14,0">
-        <TextBlock Text="Darstellung" Style="{StaticResource Ram.Title}" FontSize="18" />
-        <ComboBox x:Name="ThemeBox" Width="220" HorizontalAlignment="Left" Margin="0,10,0,0" AutomationProperties.Name="Design">
-          <ComboBoxItem Content="Wie Windows" Tag="System" />
-          <ComboBoxItem Content="Hell" Tag="Light" />
-          <ComboBoxItem Content="Dunkel" Tag="Dark" />
+        <TextBlock Text="{l:T 'Language'}" Style="{StaticResource Ram.Title}" FontSize="18" />
+        <ComboBox x:Name="LanguageBox" Width="220" HorizontalAlignment="Left" Margin="0,10,0,0" AutomationProperties.Name="{l:T 'Language'}">
+          <ComboBoxItem Content="English" Tag="en" />
+          <ComboBoxItem Content="Deutsch" Tag="de" />
         </ComboBox>
-        <CheckBox x:Name="TrayBox" Content="Beim Schließen im Infobereich weiterlaufen" Margin="0,12,0,0" />
-        <CheckBox x:Name="AutostartBox" Content="Mit Windows starten" />
-        <TextBlock Text="Empfohlen: So ist der Mehrfachstart bereit, bevor Roblox selbst startet." Style="{StaticResource Ram.Note}" />
 
-        <TextBlock Text="Starten" Style="{StaticResource Ram.Title}" FontSize="18" Margin="0,26,0,0" />
-        <TextBlock Text="Pause zwischen zwei Starts" Style="{StaticResource Ram.Label}" />
+        <TextBlock Text="{l:T 'Appearance'}" Style="{StaticResource Ram.Title}" FontSize="18" Margin="0,26,0,0" />
+        <ComboBox x:Name="ThemeBox" Width="220" HorizontalAlignment="Left" Margin="0,10,0,0" AutomationProperties.Name="{l:T 'Theme'}">
+          <ComboBoxItem Content="{l:T 'Same as Windows'}" Tag="System" />
+          <ComboBoxItem Content="{l:T 'Light'}" Tag="Light" />
+          <ComboBoxItem Content="{l:T 'Dark'}" Tag="Dark" />
+        </ComboBox>
+        <CheckBox x:Name="TrayBox" Content="{l:T 'Keep running in the notification area when closed'}" Margin="0,12,0,0" />
+        <CheckBox x:Name="AutostartBox" Content="{l:T 'Start with Windows'}" />
+        <TextBlock Text="{l:T 'Recommended: this way the app is ready before Roblox itself starts.'}" Style="{StaticResource Ram.Note}" />
+
+        <TextBlock Text="{l:T 'Launch'}" Style="{StaticResource Ram.Title}" FontSize="18" Margin="0,26,0,0" />
+        <TextBlock Text="{l:T 'Pause between two launches'}" Style="{StaticResource Ram.Label}" />
         <DockPanel>
           <TextBlock x:Name="DelayText" DockPanel.Dock="Right" Width="96" TextAlignment="Right" VerticalAlignment="Center" />
-          <Slider x:Name="DelaySlider" Minimum="3" Maximum="60" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnDelayChanged" AutomationProperties.Name="Pause zwischen zwei Starts" />
+          <Slider x:Name="DelaySlider" Minimum="3" Maximum="60" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnDelayChanged" AutomationProperties.Name="{l:T 'Pause between two launches'}" />
         </DockPanel>
-        <TextBlock Text="Kürzere Pausen führen eher zu Captchas und Bremsen durch Roblox." Style="{StaticResource Ram.Note}" />
-        <CheckBox x:Name="StorageBox" Content="Gemeinsame Login-Dateien schützen, während Roblox läuft" Margin="0,12,0,0" />
-        <TextBlock Text="Verhindert, dass sich parallele Accounts gegenseitig überschreiben. Schalte es nur ab, wenn Spielwechsel Probleme machen. Gilt nach dem nächsten Neustart der App." Style="{StaticResource Ram.Note}" />
-        <TextBlock Text="Auto-Rejoin stoppt nach so vielen Fehlversuchen in Folge" Style="{StaticResource Ram.Label}" />
-        <ComboBox x:Name="AttemptsBox" Width="96" HorizontalAlignment="Left" AutomationProperties.Name="Auto-Rejoin Versuche" />
+        <TextBlock Text="{l:T 'Shorter pauses make captchas and rate limits by Roblox more likely.'}" Style="{StaticResource Ram.Note}" />
+        <CheckBox x:Name="StorageBox" Content="{l:T 'Protect shared login files while Roblox is running'}" Margin="0,12,0,0" />
+        <TextBlock Text="{l:T 'Keeps accounts that run at the same time from overwriting each other. Only turn it off if switching games causes problems. Applies after the next restart of the app.'}" Style="{StaticResource Ram.Note}" />
+        <TextBlock Text="{l:T 'Auto-rejoin stops after this many failed attempts in a row'}" Style="{StaticResource Ram.Label}" />
+        <ComboBox x:Name="AttemptsBox" Width="96" HorizontalAlignment="Left" AutomationProperties.Name="{l:T 'Auto-rejoin attempts'}" />
 
-        <TextBlock Text="Sicherheit" Style="{StaticResource Ram.Title}" FontSize="18" Margin="0,26,0,0" />
+        <TextBlock Text="{l:T 'Security'}" Style="{StaticResource Ram.Title}" FontSize="18" Margin="0,26,0,0" />
         <TextBlock x:Name="PasswordInfo" Style="{StaticResource Ram.Text}" Margin="0,8,0,0" />
         <StackPanel x:Name="CurrentPanel">
-          <TextBlock Text="Aktuelles Master-Passwort" Style="{StaticResource Ram.Label}" />
-          <PasswordBox x:Name="CurrentBox" AutomationProperties.Name="Aktuelles Master-Passwort" />
+          <TextBlock Text="{l:T 'Current master password'}" Style="{StaticResource Ram.Label}" />
+          <PasswordBox x:Name="CurrentBox" AutomationProperties.Name="{l:T 'Current master password'}" />
         </StackPanel>
-        <TextBlock Text="Neues Master-Passwort" Style="{StaticResource Ram.Label}" />
-        <PasswordBox x:Name="NewBox" AutomationProperties.Name="Neues Master-Passwort" />
-        <TextBlock Text="Neues Master-Passwort wiederholen" Style="{StaticResource Ram.Label}" />
-        <PasswordBox x:Name="RepeatBox" AutomationProperties.Name="Neues Master-Passwort wiederholen" />
+        <TextBlock Text="{l:T 'New master password'}" Style="{StaticResource Ram.Label}" />
+        <PasswordBox x:Name="NewBox" AutomationProperties.Name="{l:T 'New master password'}" />
+        <TextBlock Text="{l:T 'Repeat new master password'}" Style="{StaticResource Ram.Label}" />
+        <PasswordBox x:Name="RepeatBox" AutomationProperties.Name="{l:T 'Repeat new master password'}" />
         <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
           <Button x:Name="SetButton" Click="OnSetPassword" />
-          <Button x:Name="RemoveButton" Content="Master-Passwort entfernen" Click="OnRemovePassword" Margin="8,0,0,0" />
+          <Button x:Name="RemoveButton" Content="{l:T 'Remove master password'}" Click="OnRemovePassword" Margin="8,0,0,0" />
         </StackPanel>
 
-        <TextBlock Text="Sicherung" Style="{StaticResource Ram.Title}" FontSize="18" Margin="0,26,0,0" />
-        <TextBlock Text="Die App sichert deine Daten täglich auf diesem PC. Für einen neuen PC erstellst du hier eine Datei mit eigenem Passwort. Anmeldungen sind nicht enthalten." Style="{StaticResource Ram.Text}" Margin="0,8,0,0" />
-        <TextBlock Text="Passwort der Sicherungsdatei" Style="{StaticResource Ram.Label}" />
-        <PasswordBox x:Name="BackupBox" AutomationProperties.Name="Passwort der Sicherungsdatei" />
+        <TextBlock Text="{l:T 'Backup'}" Style="{StaticResource Ram.Title}" FontSize="18" Margin="0,26,0,0" />
+        <TextBlock Text="{l:T 'The app backs up your data on this PC every day. To move to a new PC, create a file with its own password here. Sign-ins are not included.'}" Style="{StaticResource Ram.Text}" Margin="0,8,0,0" />
+        <TextBlock Text="{l:T 'Password of the backup file'}" Style="{StaticResource Ram.Label}" />
+        <PasswordBox x:Name="BackupBox" AutomationProperties.Name="{l:T 'Password of the backup file'}" />
         <StackPanel Orientation="Horizontal" Margin="0,12,0,4">
-          <Button Content="Sicherung erstellen" Click="OnExport" />
-          <Button Content="Sicherung einlesen" Click="OnImportBackup" Margin="8,0,0,0" />
+          <Button Content="{l:T 'Create backup'}" Click="OnExport" />
+          <Button Content="{l:T 'Restore backup'}" Click="OnImportBackup" Margin="8,0,0,0" />
         </StackPanel>
       </StackPanel>
     </ScrollViewer>

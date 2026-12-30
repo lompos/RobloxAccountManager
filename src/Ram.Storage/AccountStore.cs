@@ -34,7 +34,7 @@ public sealed class AccountStore : IAccountStore
 
     public AccountStore(string dataFolder, TimeProvider? time = null)
     {
-        if (string.IsNullOrWhiteSpace(dataFolder)) throw new ArgumentException("Ein Datenordner ist erforderlich.", nameof(dataFolder));
+        if (string.IsNullOrWhiteSpace(dataFolder)) throw new ArgumentException("A data folder is required.", nameof(dataFolder));
         _dataFolder = dataFolder;
         _databasePath = Path.Combine(dataFolder, "accounts.db");
         _backupFolder = Path.Combine(dataFolder, "backups");
@@ -165,7 +165,7 @@ public sealed class AccountStore : IAccountStore
         }
         catch (SqliteException)
         {
-            throw StorageUnavailable("Die Änderung konnte nicht gespeichert werden.", "Prüfe, ob auf dem Laufwerk Platz frei ist, und versuche es erneut.");
+            throw StorageUnavailable(L.T("The change could not be saved."), L.T("Check whether the drive has free space and try again."));
         }
     }
 
@@ -232,7 +232,7 @@ public sealed class AccountStore : IAccountStore
             ZeroDataKey();
             _hasMasterPassword = false;
             _state = VaultState.Uninitialized;
-            throw StorageUnavailable("Der lokale Speicher konnte nicht geöffnet werden.", "Prüfe, ob das Laufwerk erreichbar ist, und starte die App neu.");
+            throw StorageUnavailable(L.T("The local storage could not be opened."), L.T("Check whether the drive is available and restart the app."));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
@@ -240,7 +240,7 @@ public sealed class AccountStore : IAccountStore
             ZeroDataKey();
             _hasMasterPassword = false;
             _state = VaultState.Uninitialized;
-            throw StorageUnavailable("Der lokale Speicher konnte nicht geöffnet werden.", "Prüfe, ob das Laufwerk erreichbar ist, und starte die App neu.");
+            throw StorageUnavailable(L.T("The local storage could not be opened."), L.T("Check whether the drive is available and restart the app."));
         }
     }
 
@@ -308,7 +308,7 @@ public sealed class AccountStore : IAccountStore
             }
             catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException or RamException)
             {
-                AddRecoveryNotice("Eine ältere Sicherung konnte nicht auf das neue Master-Passwort umgestellt werden.");
+                AddRecoveryNotice(L.T("An older backup could not be switched to the new master password."));
             }
         }
     }
@@ -353,7 +353,7 @@ public sealed class AccountStore : IAccountStore
             }
         }
         if (skipped > 0)
-            AddRecoveryNotice($"{skipped} beschädigte Accounts wurden übersprungen. Alle anderen sind verfügbar.");
+            AddRecoveryNotice(L.F($"{skipped} damaged accounts were skipped. All others are available."));
         return accounts.OrderBy(a => a.SortOrder).ThenBy(a => a.Username, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
@@ -378,7 +378,7 @@ public sealed class AccountStore : IAccountStore
         foreach (var item in items)
         {
             ct.ThrowIfCancellationRequested();
-            var account = item.Account ?? throw new ArgumentException("Ein Account ist erforderlich.", nameof(items));
+            var account = item.Account ?? throw new ArgumentException("An account is required.", nameof(items));
             if (!ids.Add(account.Id)) throw DuplicateAccount();
             var existingSecrets = ReadExistingSecrets(_connection, transaction, account.Id);
             var accountCopy = account.Clone();
@@ -484,7 +484,7 @@ public sealed class AccountStore : IAccountStore
             command.Parameters.AddWithValue("$new", "damaged:" + key);
             command.Parameters.AddWithValue("$old", key);
             command.ExecuteNonQuery();
-            AddRecoveryNotice("Ein Teil der Einstellungen, Gruppen oder Spiele war beschädigt und wurde zurückgesetzt. Deine Accounts sind davon nicht betroffen.");
+            AddRecoveryNotice(L.T("Some settings, groups or games were damaged and have been reset. Your accounts are not affected."));
             return null;
         }
     }
@@ -500,7 +500,7 @@ public sealed class AccountStore : IAccountStore
     private void ExportBackupCore(string filePath, string password, CancellationToken ct)
     {
         EnsureUnlocked();
-        if (string.IsNullOrWhiteSpace(filePath)) throw new ArgumentException("Ein Pfad für die Sicherungsdatei ist erforderlich.", nameof(filePath));
+        if (string.IsNullOrWhiteSpace(filePath)) throw new ArgumentException("A path for the backup file is required.", nameof(filePath));
         if (string.IsNullOrEmpty(Path.GetExtension(filePath))) filePath += ".rambackup";
         BackupPayload payload;
         using (var transaction = _connection!.BeginTransaction())
@@ -751,7 +751,7 @@ public sealed class AccountStore : IAccountStore
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            throw StorageUnavailable("Die Sicherungsdatei konnte nicht geschrieben werden.", "Wähle einen anderen Ordner, zum Beispiel „Dokumente“.");
+            throw StorageUnavailable(L.T("The backup file could not be written."), L.T("Choose another folder, for example “Documents”."));
         }
         finally
         {
@@ -772,7 +772,7 @@ public sealed class AccountStore : IAccountStore
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            throw StorageUnavailable("Die Sicherungsdatei konnte nicht gelesen werden.", "Prüfe, ob die Datei noch vorhanden ist, und wähle sie erneut aus.");
+            throw StorageUnavailable(L.T("The backup file could not be read."), L.T("Check whether the file still exists and choose it again."));
         }
         BackupEnvelope? envelope;
         try
@@ -900,7 +900,7 @@ public sealed class AccountStore : IAccountStore
         try { MaybeBackup(false); }
         catch (Exception ex) when (ex is RamException or IOException or UnauthorizedAccessException)
         {
-            AddRecoveryNotice("Die tägliche Sicherung ist fehlgeschlagen. Prüfe, ob auf dem Laufwerk noch Platz frei ist.");
+            AddRecoveryNotice(L.T("The daily backup failed. Check whether the drive still has free space."));
         }
     }
 
@@ -948,7 +948,7 @@ public sealed class AccountStore : IAccountStore
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException or InvalidOperationException)
         {
             if (File.Exists(temporaryPath)) File.Delete(temporaryPath);
-            throw StorageUnavailable("Die Sicherung konnte nicht geschrieben werden.", "Prüfe, ob auf dem Laufwerk Platz frei ist, und versuche es erneut.");
+            throw StorageUnavailable(L.T("The backup could not be written."), L.T("Check whether the drive has free space and try again."));
         }
     }
 
@@ -1010,7 +1010,7 @@ public sealed class AccountStore : IAccountStore
         {
             // Refusing to start would lock the user out for good, and the damaged file is kept anyway.
             StartEmpty();
-            AddRecoveryNotice($"Die Datenbank war beschädigt und es gab keine Sicherung. Die App beginnt mit einer leeren Liste. Die beschädigte Datei liegt im Ordner {damagedFolder}.");
+            AddRecoveryNotice(L.F($"The database was damaged and there was no backup. The app starts with an empty list. The damaged file is in the folder {damagedFolder}."));
             return;
         }
         var temporaryPath = Path.Combine(_dataFolder, "accounts.restore-" + Guid.NewGuid().ToString("N") + ".tmp");
@@ -1037,13 +1037,13 @@ public sealed class AccountStore : IAccountStore
         {
             CloseConnection();
             ZeroDataKey();
-            throw StorageUnavailable("Die wiederhergestellte Sicherung konnte nicht geöffnet werden.", "Starte die App neu. Die beschädigte Datei wurde aufbewahrt.");
+            throw StorageUnavailable(L.T("The restored backup could not be opened."), L.T("Restart the app. The damaged file was kept."));
         }
         finally
         {
             if (File.Exists(temporaryPath)) File.Delete(temporaryPath);
         }
-        _recoveryNotice = $"Die Datenbank war beschädigt. Die Sicherung vom {candidate.Date:dd.MM.yyyy HH:mm:ss} wurde wiederhergestellt.";
+        _recoveryNotice = L.F($"The database was damaged. The backup from {L.Date(candidate.Date)}, {candidate.Date:HH:mm} was restored.");
         DailyBackup();
     }
 
@@ -1144,7 +1144,7 @@ public sealed class AccountStore : IAccountStore
             userVersion = Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture);
         }
         if (userVersion > SchemaVersion)
-            throw StorageUnavailable("Die Daten stammen von einer neueren Programmversion.", "Installiere die neueste Version der App.");
+            throw StorageUnavailable(L.T("The data comes from a newer version of the app."), L.T("Install the latest version of the app."));
         using var transaction = connection.BeginTransaction();
         ExecuteDdl(connection, transaction, "CREATE TABLE IF NOT EXISTS vault(key TEXT PRIMARY KEY, value BLOB)");
         ExecuteDdl(connection, transaction, "CREATE TABLE IF NOT EXISTS accounts(id TEXT PRIMARY KEY, meta BLOB NOT NULL, secrets BLOB NOT NULL)");
@@ -1432,7 +1432,7 @@ public sealed class AccountStore : IAccountStore
     {
         ThrowIfDisposed();
         if (_connection is null)
-            throw StorageUnavailable("Der lokale Speicher ist nicht geöffnet.", "Starte die App neu.");
+            throw StorageUnavailable(L.T("The local storage is not open."), L.T("Restart the app."));
     }
 
     private void EnsureUnlocked()
@@ -1443,7 +1443,7 @@ public sealed class AccountStore : IAccountStore
 
     private void ThrowIfDisposed()
     {
-        if (_disposed) throw StorageUnavailable("Der Speicher wurde geschlossen.", "Starte die App neu.");
+        if (_disposed) throw StorageUnavailable(L.T("The storage was closed."), L.T("Restart the app."));
     }
 
     private void CloseConnection()
@@ -1481,45 +1481,45 @@ public sealed class AccountStore : IAccountStore
 
     private static RamException Locked() => new(
         ErrorCode.VaultLocked,
-        "Die App ist gesperrt.",
-        "Gib dein Master-Passwort ein.");
+        L.T("The app is locked."),
+        L.T("Enter your master password."));
 
     private static RamException WrongPassword() => new(
         ErrorCode.WrongPassword,
-        "Das Passwort ist falsch.",
-        "Prüfe Groß- und Kleinschreibung und versuche es erneut.");
+        L.T("The password is incorrect."),
+        L.T("Check upper and lower case and try again."));
 
     private static RamException DpapiUnavailable() => new(
         ErrorCode.StorageUnavailable,
-        "Die Daten gehören zu einem anderen Windows-Benutzer oder PC.",
-        "Melde dich mit dem ursprünglichen Windows-Benutzer an. Für einen Neuanfang auf diesem PC benenne den Datenordner der App um und stelle danach eine Sicherungsdatei wieder her.");
+        L.T("The data belongs to another Windows user or PC."),
+        L.T("Sign in with the original Windows user. To start fresh on this PC, rename the app’s data folder and then restore a backup file."));
 
     private static RamException CorruptStorage() => new(
         ErrorCode.StorageCorrupt,
-        "Die lokale Datenbank ist beschädigt.",
-        "Starte die App neu. Sie stellt dann die letzte Sicherung wieder her.");
+        L.T("The local database is damaged."),
+        L.T("Restart the app. It will then restore the latest backup."));
 
     private static RamException CorruptWithoutBackup() => new(
         ErrorCode.StorageCorrupt,
-        "Die lokale Datenbank ist beschädigt und keine geeignete Sicherung wurde gefunden.",
-        "Prüfe, ob das Laufwerk erreichbar ist, und starte die App neu. Die beschädigte Datei wurde aufbewahrt.");
+        L.T("The local database is damaged and no suitable backup was found."),
+        L.T("Check whether the drive is available and restart the app. The damaged file was kept."));
 
     private static RamException StorageUnavailable(string message, string hint) => new(ErrorCode.StorageUnavailable, message, hint);
 
     private static RamException AccountNotFound() => new(
         ErrorCode.StorageCorrupt,
-        "Der Account wurde nicht gefunden.",
-        "Er wurde vermutlich gerade gelöscht.");
+        L.T("The account was not found."),
+        L.T("It was probably just deleted."));
 
     private static RamException DuplicateAccount() => new(
         ErrorCode.StorageUnavailable,
-        "Die Liste enthält einen Account doppelt.",
-        "Versuche es erneut.");
+        L.T("The list contains an account twice."),
+        L.T("Try again."));
 
     private static RamException NotBackup() => new(
         ErrorCode.StorageUnavailable,
-        "Diese Datei ist keine Sicherung dieser App.",
-        "Wähle eine Datei mit der Endung .rambackup.");
+        L.T("This file is not a backup of this app."),
+        L.T("Choose a file ending in .rambackup."));
 
     private sealed class VaultInfo
     {

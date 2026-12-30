@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide: Roblox Account Manager</title>
+<style>
+  :root { color-scheme: light dark; --ink: #1b2733; --back: #f6f8f9; --line: #d3dbe0; --accent: #0b6f7c; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e8eef2; --back: #1b242d; --line: #3a4854; --accent: #5cc5d1; } }
+  body { font: 16px/1.6 "Segoe UI", sans-serif; color: var(--ink); background: var(--back); max-width: 44rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: 1.8rem; line-height: 1.2; margin: 0 0 1.5rem; }
+  h2 { font-size: 1.2rem; margin: 2.2rem 0 .5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  li { margin: .35rem 0; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: .55rem .8rem .55rem 0; border-bottom: 1px solid var(--line); }
+  b { color: var(--accent); font-weight: 600; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<h1>Roblox Account Manager: quick guide</h1>
+<p><a href="guide.de.html">Deutsch</a></p>
+
+<h2>Getting started</h2>
+<ol>
+  <li>Close Roblox if it is open. From now on, always start this app before Roblox, otherwise you cannot run several accounts at once. The easiest way is <b>Settings</b>, <b>Start with Windows</b>.</li>
+  <li>Add accounts: drop a CSV file into the window or click <b>Add account</b>.</li>
+  <li>Click the key in the account’s row. The official Roblox page opens with saved credentials already filled in. Click <b>Log In</b> there yourself and complete the security check if one appears.</li>
+  <li>Enter a game at the bottom and click <b>Launch</b>.</li>
+</ol>
+
+<h2>Importing accounts</h2>
+<p>The app recognizes the G2G format by itself. For other files, you assign the columns once. Before anything is saved, you see a preview with hidden passwords. Duplicate and invalid rows are listed and do not hold up the rest. The import does not sign in to Roblox.</p>
+<p>The CSV file contains your passwords unencrypted. Delete it after the import.</p>
+
+<h2>Launching games</h2>
+<ul>
+  <li><b>Several accounts:</b> hold Ctrl to select them, then click <b>Launch</b>. They start one after another so that Roblox does not limit you.</li>
+  <li><b>Game:</b> paste a place ID, game link or private server link. <b>Games</b> shows favorites, recently played games and the search. <b>Server</b> lets you choose a specific server.</li>
+  <li><b>Join player:</b> the player must be in a game and allow joining.</li>
+  <li><b>Profiles:</b> save the selected accounts together with the game. After that, two clicks launch everything.</li>
+  <li><b>Arrange windows:</b> shows all Roblox windows side by side. The link appears as soon as an account is running.</li>
+</ul>
+
+<h2>Auto-rejoin</h2>
+<p>The switch at the bottom applies to all accounts. When the connection is lost, the account launches again after 3 seconds. If that fails, the app waits longer before each further attempt and stops after 5 failed attempts. Nothing happens when you leave the game yourself. The app has to keep running, the icon next to the clock is enough.</p>
+
+<h2>Language</h2>
+<p>The app starts in English. You can switch to German at the top of the settings. The change applies at once.</p>
+
+<h2>Security and backup</h2>
+<ul>
+  <li>All data is stored encrypted on this PC. The app only talks to Roblox.</li>
+  <li>You can set a master password in the settings. If you forget it, the data is lost.</li>
+  <li>To move to a new PC, create a backup with its own password in the settings. On the new PC, you sign in to each account once again.</li>
+</ul>
+
+<h2>When something does not work</h2>
+<table>
+  <tr><th>Problem</th><th>Solution</th></tr>
+  <tr><td>“Roblox is already running”</td><td>Click <b>Close Roblox and continue</b> in the message.</td></tr>
+  <tr><td>Sign-in expired</td><td>Click the key in the row and sign in again.</td></tr>
+  <tr><td>“Not in a game yet”</td><td>Look at the Roblox window. A security check is often waiting there.</td></tr>
+  <tr><td>Roblox limits the launches</td><td>Increase the pause between two launches in the settings.</td></tr>
+  <tr><td>Nothing launches after a Roblox update</td><td>Open Roblox once from the website so that it updates. Then restart the app.</td></tr>
+</table>
+
+<h2>Your risk</h2>
+<p>Running several accounts at once and auto-rejoin are not Roblox features. Roblox may restrict or ban accounts for using them. Try new things with an unimportant account first.</p>
+</body>
+</html>

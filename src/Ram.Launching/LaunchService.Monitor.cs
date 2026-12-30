@@ -548,7 +548,7 @@ public sealed partial class LaunchService
                 }
                 state.CloseTask = closeTask;
                 var seconds = Math.Max(0, (long)Math.Ceiling(delay.TotalSeconds));
-                SetStateLocked(state, AccountStatus.Queued, $"Verbindung getrennt. Verbindet in {seconds} Sekunden neu.");
+                SetStateLocked(state, AccountStatus.Queued, L.F($"Disconnected. Reconnecting in {seconds} seconds."));
                 publication = CurrentChange(state);
                 schedule = true;
             }

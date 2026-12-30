@@ -11,13 +11,21 @@ namespace Ram.App.Views;
 public partial class SettingsWindow : Window
 {
     private const int MinPasswordLength = 8;
-    private const string BackupFilter = "Sicherung|*.rambackup";
+    private static string BackupFilter => $"{L.T("Backup")}|*.rambackup";
     private readonly MainViewModel _vm;
 
     public SettingsWindow(MainViewModel viewModel)
     {
         InitializeComponent();
         _vm = viewModel;
+        LanguageBox.SelectedItem = LanguageBox.Items.Cast<ComboBoxItem>().First(i => (string)i.Tag == L.Language);
+        LanguageBox.SelectionChanged += (_, _) =>
+        {
+            AppLanguage.Set((string)((ComboBoxItem)LanguageBox.SelectedItem).Tag);
+            DelayText.Text = FormatDelay(DelaySlider.Value);
+            Message.Text = "";
+            ShowPasswordState();
+        };
         ThemeBox.SelectedItem = ThemeBox.Items.Cast<ComboBoxItem>().First(i => (string)i.Tag == Settings.Theme);
         ThemeBox.SelectionChanged += (_, _) =>
         {
@@ -38,8 +46,10 @@ public partial class SettingsWindow : Window
 
     private void OnDelayChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (DelayText is not null) DelayText.Text = $"{e.NewValue:0} Sekunden";
+        if (DelayText is not null) DelayText.Text = FormatDelay(e.NewValue);
     }
+
+    private static string FormatDelay(double seconds) => L.F($"{seconds:0} seconds");
 
     protected override void OnClosing(CancelEventArgs e)
     {
@@ -60,10 +70,10 @@ public partial class SettingsWindow : Window
     {
         var has = Store.HasMasterPassword;
         PasswordInfo.Text = has
-            ? "Die App fragt beim Start nach deinem Master-Passwort."
-            : "Deine Daten sind verschlüsselt und nur mit deinem Windows-Konto lesbar. Ein Master-Passwort schützt sie zusätzlich, wenn jemand an deinen entsperrten PC kommt. Vergisst du es, sind die Daten verloren.";
+            ? L.T("The app asks for your master password when it starts.")
+            : L.T("Your data is encrypted and can only be read with your Windows account. A master password also protects it when someone gets to your unlocked PC. If you forget it, the data is lost.");
         CurrentPanel.Visibility = RemoveButton.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
-        SetButton.Content = has ? "Master-Passwort ändern" : "Master-Passwort festlegen";
+        SetButton.Content = has ? L.T("Change master password") : L.T("Set master password");
         CurrentBox.Clear();
         NewBox.Clear();
         RepeatBox.Clear();
@@ -71,37 +81,37 @@ public partial class SettingsWindow : Window
 
     private async void OnSetPassword(object sender, RoutedEventArgs e)
     {
-        if (NewBox.Password.Length < MinPasswordLength) { Message.Text = $"Das Master-Passwort braucht mindestens {MinPasswordLength} Zeichen."; return; }
-        if (NewBox.Password != RepeatBox.Password) { Message.Text = "Die beiden neuen Passwörter sind verschieden."; return; }
+        if (NewBox.Password.Length < MinPasswordLength) { Message.Text = L.F($"The master password needs at least {MinPasswordLength} characters."); return; }
+        if (NewBox.Password != RepeatBox.Password) { Message.Text = L.T("The two new passwords are different."); return; }
         await RunAsync(async () =>
         {
             await Store.ChangeMasterPasswordAsync(Store.HasMasterPassword ? CurrentBox.Password : null, NewBox.Password);
-            return "Master-Passwort gespeichert.";
+            return L.T("Master password saved.");
         });
     }
 
     private async void OnRemovePassword(object sender, RoutedEventArgs e) => await RunAsync(async () =>
     {
         await Store.ChangeMasterPasswordAsync(CurrentBox.Password, null);
-        return "Master-Passwort entfernt.";
+        return L.T("Master password removed.");
     });
 
     private async void OnExport(object sender, RoutedEventArgs e)
     {
-        if (BackupBox.Password.Length < MinPasswordLength) { Message.Text = $"Das Passwort der Sicherung braucht mindestens {MinPasswordLength} Zeichen."; return; }
+        if (BackupBox.Password.Length < MinPasswordLength) { Message.Text = L.F($"The backup password needs at least {MinPasswordLength} characters."); return; }
         var dialog = new SaveFileDialog { Filter = BackupFilter, FileName = $"Roblox-Accounts {DateTime.Today:yyyy-MM-dd}.rambackup" };
         if (dialog.ShowDialog(this) != true) return;
         await RunAsync(async () =>
         {
             await Store.ExportBackupAsync(dialog.FileName, BackupBox.Password);
             BackupBox.Clear();
-            return "Sicherung erstellt. Bewahre das Passwort gut auf.";
+            return L.T("Backup created. Keep the password safe.");
         });
     }
 
     private async void OnImportBackup(object sender, RoutedEventArgs e)
     {
-        if (BackupBox.Password.Length == 0) { Message.Text = "Gib zuerst das Passwort der Sicherungsdatei ein."; return; }
+        if (BackupBox.Password.Length == 0) { Message.Text = L.T("Enter the password of the backup file first."); return; }
         var dialog = new OpenFileDialog { Filter = BackupFilter };
         if (dialog.ShowDialog(this) != true) return;
         await RunAsync(async () =>
@@ -109,7 +119,7 @@ public partial class SettingsWindow : Window
             var count = await Store.ImportBackupAsync(dialog.FileName, BackupBox.Password);
             BackupBox.Clear();
             await _vm.LoadAsync();
-            return count == 0 ? "Alle Accounts der Sicherung waren schon vorhanden." : $"{count} Accounts hinzugefügt.";
+            return count == 0 ? L.T("All accounts of the backup were already saved.") : L.F($"{count} accounts added.");
         });
     }
 
@@ -125,7 +135,7 @@ public partial class SettingsWindow : Window
         catch (Exception e)
         {
             AppLog.Error("settings", e);
-            Message.Text = "Das hat nicht geklappt. Versuche es noch einmal.";
+            Message.Text = L.T("That did not work. Please try again.");
         }
         finally { IsEnabled = true; }
     }

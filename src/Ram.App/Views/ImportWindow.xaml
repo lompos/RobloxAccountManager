@@ -1,17 +1,18 @@
 <Window x:Class="Ram.App.Views.ImportWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="CSV importieren" Width="920" Height="680" MinWidth="680" MinHeight="460"
+        xmlns:l="clr-namespace:Ram.App.Services"
+        Title="{l:T 'Import CSV'}" Width="920" Height="680" MinWidth="680" MinHeight="460"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Style="{StaticResource Ram.Window}">
   <Grid Margin="24,20">
     <!-- Column mapping, only for unknown files -->
     <DockPanel x:Name="MappingPage" Visibility="Collapsed">
-      <TextBlock DockPanel.Dock="Top" Text="Spalten zuordnen" Style="{StaticResource Ram.Title}" />
-      <TextBlock DockPanel.Dock="Top" Text="Diese Datei hat andere Spalten als das bekannte Format. Wähle, was jede Spalte enthält. Nur der Benutzername ist nötig." Style="{StaticResource Ram.Text}" Margin="0,6,0,14" />
+      <TextBlock DockPanel.Dock="Top" Text="{l:T 'Assign columns'}" Style="{StaticResource Ram.Title}" />
+      <TextBlock DockPanel.Dock="Top" Text="{l:T 'This file has different columns than the known format. Choose what each column contains. Only the username is required.'}" Style="{StaticResource Ram.Text}" Margin="0,6,0,14" />
       <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-          <Button Content="Abbrechen" IsCancel="True" />
-          <Button Content="Vorschau anzeigen" Style="{DynamicResource AccentButtonStyle}" Click="OnMappingDone" Margin="8,0,0,0" />
+          <Button Content="{l:T 'Cancel'}" IsCancel="True" />
+          <Button Content="{l:T 'Show preview'}" Style="{DynamicResource AccentButtonStyle}" Click="OnMappingDone" Margin="8,0,0,0" />
         </StackPanel>
         <TextBlock x:Name="MappingError" Foreground="{DynamicResource Ram.Danger}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
       </DockPanel>
@@ -36,28 +37,28 @@
       <TextBlock DockPanel.Dock="Top" x:Name="PreviewSummary" Style="{StaticResource Ram.Text}" Margin="0,6,0,14" />
       <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
-          <Button x:Name="BackButton" Content="Spalten ändern" Click="OnBack" />
-          <Button Content="Abbrechen" IsCancel="True" Margin="8,0,0,0" />
+          <Button x:Name="BackButton" Content="{l:T 'Change columns'}" Click="OnBack" />
+          <Button Content="{l:T 'Cancel'}" IsCancel="True" Margin="8,0,0,0" />
           <Button x:Name="ImportButton" Style="{DynamicResource AccentButtonStyle}" Click="OnImport" Margin="8,0,0,0" />
         </StackPanel>
         <StackPanel Margin="0,0,16,0">
           <StackPanel Orientation="Horizontal">
-            <TextBlock Text="In Gruppe" VerticalAlignment="Center" Margin="0,0,10,0" />
-            <ComboBox x:Name="GroupBox" Width="200" IsEditable="True" AutomationProperties.Name="Zielgruppe" />
+            <TextBlock Text="{l:T 'Add to group'}" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <ComboBox x:Name="GroupBox" Width="200" IsEditable="True" AutomationProperties.Name="{l:T 'Target group'}" />
           </StackPanel>
-          <CheckBox x:Name="UpdateBox" Content="Daten bereits vorhandener Accounts aktualisieren" Margin="0,8,0,0" Checked="OnUpdateChanged" Unchecked="OnUpdateChanged" />
-          <TextBlock Text="Der Import speichert nur. Es wird nichts bei Roblox angemeldet." Style="{StaticResource Ram.Note}" />
+          <CheckBox x:Name="UpdateBox" Content="{l:T 'Update the data of accounts that are already saved'}" Margin="0,8,0,0" Checked="OnUpdateChanged" Unchecked="OnUpdateChanged" />
+          <TextBlock Text="{l:T 'The import only saves. Nothing is signed in to Roblox.'}" Style="{StaticResource Ram.Note}" />
         </StackPanel>
       </DockPanel>
       <DataGrid x:Name="Rows" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" CanUserAddRows="False" CanUserReorderColumns="False"
-                GridLinesVisibility="Horizontal" EnableRowVirtualization="True" SelectionMode="Single" Background="{DynamicResource Ram.Surface}" AutomationProperties.Name="Vorschau">
+                GridLinesVisibility="Horizontal" EnableRowVirtualization="True" SelectionMode="Single" Background="{DynamicResource Ram.Surface}" AutomationProperties.Name="{l:T 'Preview'}">
         <DataGrid.Columns>
-          <DataGridTextColumn Header="Zeile" Binding="{Binding LineNumber}" Width="64" />
-          <DataGridTextColumn Header="Benutzername" Binding="{Binding Username}" Width="190" />
-          <DataGridTextColumn Header="Passwort" Binding="{Binding Password}" Width="110" />
-          <DataGridTextColumn Header="Weitere Angaben" Binding="{Binding Extras}" Width="150" />
-          <DataGridTextColumn Header="Ergebnis" Binding="{Binding Result}" Width="150" />
-          <DataGridTextColumn Header="Hinweis" Binding="{Binding Message}" Width="*">
+          <DataGridTextColumn Header="{l:T 'Row'}" Binding="{Binding LineNumber}" Width="64" />
+          <DataGridTextColumn Header="{l:T 'Username'}" Binding="{Binding Username}" Width="190" />
+          <DataGridTextColumn Header="{l:T 'Password'}" Binding="{Binding Password}" Width="110" />
+          <DataGridTextColumn Header="{l:T 'More details'}" Binding="{Binding Extras}" Width="150" />
+          <DataGridTextColumn Header="{l:T 'Result'}" Binding="{Binding Result}" Width="150" />
+          <DataGridTextColumn Header="{l:T 'Details'}" Binding="{Binding Message}" Width="*">
             <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Margin" Value="6,4" /></Style></DataGridTextColumn.ElementStyle>
           </DataGridTextColumn>
         </DataGrid.Columns>

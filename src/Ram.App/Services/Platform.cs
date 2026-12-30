@@ -19,6 +19,7 @@ public static class AppPaths
 
     public static string ImageCache => Path.Combine(DataFolder, "images");
     public static string BrowserFolder => Path.Combine(DataFolder, "browser");
+    public static string LanguageFile => Path.Combine(DataFolder, "language.txt");
     public static string LogFile => Path.Combine(DataFolder, "app.log");
 
     public static RobloxConfig LoadRobloxConfig() => RobloxConfig.Load(
@@ -90,6 +91,32 @@ public sealed class SingleInstance : IDisposable
         _show.Dispose();
         _mutex.Dispose();
     }
+}
+
+/// <summary>The language lives in a plain file, because it is needed before the encrypted settings can be read.</summary>
+public static class AppLanguage
+{
+    public static void Load()
+    {
+        try
+        {
+            if (File.Exists(AppPaths.LanguageFile)) L.Language = File.ReadAllText(AppPaths.LanguageFile).Trim();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // English is fine.
+        ApplyCulture();
+    }
+
+    public static void Set(string language)
+    {
+        L.Language = language;
+        ApplyCulture();
+        try { File.WriteAllText(AppPaths.LanguageFile, language); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { AppLog.Error("language", e); }
+    }
+
+    /// <summary>For texts that come from Windows components, such as the copy and paste menu.</summary>
+    private static void ApplyCulture() =>
+        System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = L.Culture;
 }
 
 public static class ThemeManager

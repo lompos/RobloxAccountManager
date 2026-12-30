@@ -24,33 +24,36 @@ WizardStyle=modern
 CloseApplications=no
 
 [Languages]
-Name: "de"; MessagesFile: "compiler:Languages\German.isl"
+Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "Symbol auf dem Desktop anlegen"; Flags: unchecked
+Name: "desktopicon"; Description: "Create a desktop icon"; Flags: unchecked
 
 [InstallDelete]
 ; Files of an older version must not mix with the new ones.
 Type: filesandordirs; Name: "{app}\*"; Check: IsOwnFolder
+; Start menu entry of version 1.0.0.
+Type: files; Name: "{userprograms}\{#AppName} Anleitung.lnk"
 
 [UninstallDelete]
 Type: dirifempty; Name: "{app}"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\docs\Anleitung.html"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\docs\guide.html"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\docs\guide.de.html"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{userprograms}\{#AppName} Anleitung"; Filename: "{app}\Anleitung.html"
+Name: "{userprograms}\{#AppName} Guide"; Filename: "{app}\guide.html"
 Name: "{userprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{userdesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Registry]
-; The app writes this value itself when "Mit Windows starten" is on; remove it on uninstall.
+; The app writes this value itself when "Start with Windows" is on; remove it on uninstall.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "RobloxAccountManager"; Flags: uninsdeletevalue
 
 [Run]
-Filename: "{app}\{#AppExe}"; Description: "{#AppName} starten"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExe}"; Description: "Start {#AppName}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 { Only ever empty the folder of an earlier installation, never one with other files in it. }
@@ -81,8 +84,8 @@ begin
   begin
     Data := ExpandConstant('{localappdata}\RobloxAccountManager');
     { Silent uninstall always keeps the accounts. }
-    if DirExists(Data) and (SuppressibleMsgBox('Sollen auch deine gespeicherten Accounts, Einstellungen und Sicherungen gelöscht werden?' + #13#10#13#10 +
-      'Mit "Nein" bleiben sie erhalten, falls du die App wieder installierst.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES) then
+    if DirExists(Data) and (SuppressibleMsgBox('Do you also want to delete your saved accounts, settings and backups?' + #13#10#13#10 +
+      'Choose "No" to keep them in case you install the app again.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES) then
       DelTree(Data, True, True, True);
   end;
 end;

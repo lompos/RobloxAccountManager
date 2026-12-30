@@ -221,9 +221,10 @@ public sealed class RobloxProcesses : IRobloxProcesses
 
             try
             {
-                client.CloseMainWindow();
-                await WaitForExitOrTimeout(client, TimeSpan.FromSeconds(3), ct)
-                    .ConfigureAwait(false);
+                // Without a window there is nothing to ask, so do not wait for an answer.
+                if (client.CloseMainWindow())
+                    await WaitForExitOrTimeout(client, TimeSpan.FromSeconds(3), ct)
+                        .ConfigureAwait(false);
             }
             catch (InvalidOperationException)
             {
@@ -429,13 +430,13 @@ public sealed class RobloxProcesses : IRobloxProcesses
 
     private static RamException RobloxNotInstalled() => new(
         ErrorCode.RobloxNotInstalled,
-        "Roblox ist nicht installiert oder der registrierte Startpfad ist ungültig.",
-        "Installiere Roblox von roblox.com und versuche es danach erneut.");
+        L.T("Roblox is not installed or its registered path is invalid."),
+        L.T("Install Roblox from roblox.com and try again."));
 
     private static RamException ClientDidNotStart() => new(
         ErrorCode.ClientDidNotStart,
-        "Roblox konnte nicht gestartet werden.",
-        "Prüfe, ob Roblox über die Webseite startet, und versuche es erneut.");
+        L.T("Roblox could not be started."),
+        L.T("Check whether Roblox starts from the website and try again."));
 
     private static int FindUnquotedExecutableEnd(string text)
     {

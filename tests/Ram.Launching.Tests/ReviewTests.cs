@@ -33,7 +33,7 @@ public sealed class ReviewTests
         await h.AdvanceFake(TimeSpan.FromMinutes(5));
         Assert.Empty(h.Processes.Closed);
         Assert.Equal(1, h.Processes.StartCount);
-        Assert.Contains("Sicherheitsabfrage", h.LastChange(account.Id)?.Message);
+        Assert.Contains("security check", h.LastChange(account.Id)?.Message);
     }
 
     [Fact]
@@ -132,6 +132,6 @@ public sealed class ReviewTests
         h.Guard.State = GuardState.NotRunning;
         h.Service.Enqueue([account.Id], null);
         await LaunchServiceTests.WaitForAsync(() => h.LastStatus(account.Id) == AccountStatus.Error);
-        Assert.Contains("Wächter", h.LastChange(account.Id)?.Message);
+        Assert.Contains("guard", h.LastChange(account.Id)?.Message);
     }
 }

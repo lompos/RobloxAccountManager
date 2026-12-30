@@ -23,6 +23,7 @@ public partial class App : Application
         DispatcherUnhandledException += OnUnhandled;
         TaskScheduler.UnobservedTaskException += (_, a) => { AppLog.Error("task", a.Exception); a.SetObserved(); };
         AppDomain.CurrentDomain.UnhandledException += (_, a) => { if (a.ExceptionObject is Exception x) AppLog.Error("fatal", x); };
+        AppLanguage.Load();
         ThemeManager.Apply("System");
 
         try
@@ -52,7 +53,7 @@ public partial class App : Application
         catch (Exception x)
         {
             AppLog.Error("startup", x);
-            MessageDialog.Show(null, "Die App konnte nicht starten.", $"Deine Daten wurden nicht verändert. Details stehen in {AppPaths.LogFile}.");
+            MessageDialog.Show(null, L.T("The app could not start."), L.F($"Your data was not changed. Details are in {AppPaths.LogFile}."));
             await ExitAsync();
         }
     }
@@ -73,6 +74,6 @@ public partial class App : Application
     {
         AppLog.Error("ui", e.Exception);
         e.Handled = true;
-        (_main?.DataContext as MainViewModel)?.ShowNotice("Unerwarteter Fehler.", "Deine Accounts sind gespeichert. Falls etwas nicht reagiert, starte die App neu.");
+        (_main?.DataContext as MainViewModel)?.ShowNotice(L.T("Unexpected error."), L.T("Your accounts are saved. If something does not respond, restart the app."));
     }
 }

@@ -1,39 +1,41 @@
 # Roblox Account Manager
 
-Eine Windows-App, um mehrere eigene Roblox-Accounts zu verwalten und zu starten, auch gleichzeitig.
+A Windows app to manage and launch several of your own Roblox accounts, even at the same time. In English and German.
 
-- **Accounts:** suchen, sortieren, gruppieren, mit Alias und Notizen versehen, Status auf einen Blick
-- **Anmeldung:** über die offizielle Roblox-Seite, Import von Zugangsdaten aus CSV-Dateien
-- **Starten:** per Place-ID, Spiel-Link, Server, Privatserver-Link oder zu einem Spieler, dazu Favoriten und Startprofile
-- **Auto-Rejoin:** ein Schalter für alle Accounts, startet 3 Sekunden nach einem Verbindungsabbruch neu
-- **Sicherheit:** Daten verschlüsselt auf dem eigenen PC, optionales Master-Passwort, keine Telemetrie, Verbindungen nur zu Roblox
+- **Accounts:** search, sort, group, add aliases and notes, see the status at a glance
+- **Sign-in:** through the official Roblox page, credentials can be imported from CSV files
+- **Launching:** by place ID, game link, server, private server link or into a player's server, with favorites and launch profiles
+- **Auto-rejoin:** one switch for all accounts, launches again 3 seconds after a connection loss
+- **Security:** data encrypted on your own PC, optional master password, no telemetry, connections to Roblox only
 
-> **Stand:** Version 1.0.0 ist bisher nur mit erfundenen Daten getestet. Echte Anmeldung, echter Spielstart und Auto-Rejoin bei einem echten Verbindungsabbruch stehen noch aus.
+> **Status:** signing in and launching games have worked with real accounts. The launch fix in 1.0.1 and auto-rejoin after a real connection loss are so far only covered by automated tests.
 
-## Risiko
+## Risk
 
-Dies ist kein Produkt von Roblox. Mehrfachstart und Auto-Rejoin sind keine Funktionen von Roblox, und Roblox kann Accounts dafür einschränken oder sperren. Die Nutzung erfolgt auf eigenes Risiko. Die App verändert den Roblox-Client nicht, löst keine Captchas und erstellt keine Accounts.
+This is not a Roblox product. Running several accounts at once and auto-rejoin are not Roblox features, and Roblox may restrict or ban accounts for using them. Use the app at your own risk. It does not modify the Roblox client, solve captchas or create accounts.
 
-## Installieren
+## Install
 
-Den Installer gibt es unter [Releases](https://github.com/lompos/RobloxAccountManager/releases/latest). Er ist nicht signiert, deshalb warnt Windows möglicherweise beim Öffnen. Adminrechte sind nicht nötig.
+Download the installer from [Releases](https://github.com/lompos/RobloxAccountManager/releases/latest). It is not signed, so Windows may show a warning when you open it. Administrator rights are not needed.
 
-## Installer bauen
+The app starts in English. To use it in German, open **Settings** and change **Language**.
 
-Nötig sind Windows 10 oder 11 (64 Bit) und das .NET 10 SDK.
+## Build the installer
+
+You need Windows 10 or 11 (64-bit) and the .NET 10 SDK.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build\release.ps1
 ```
 
-Das Skript führt die Tests aus, lädt Inno Setup von nuget.org und legt den Installer in `dist\` ab.
+The script runs the tests, downloads Inno Setup from nuget.org and puts the installer into `dist\`.
 
-## Mehr dazu
+## More
 
-- [Anleitung](docs/Anleitung.html) (nach der Installation auch im Startmenü)
-- [Entwurf und Aufbau](docs/entwurf-und-plan.md)
-- [Aktueller Stand](docs/stand.md)
+- [Guide](docs/guide.html) ([German](docs/guide.de.html)), also in the Start menu after installation
+- [Design and structure](docs/design.md)
+- [Current status](docs/status.md)
 
-## Lizenz
+## License
 
-[MIT](LICENSE). Die Lizenzen der mitgelieferten Bibliotheken liegen nach der Installation im Ordner `licenses`.
+[MIT](LICENSE). The licenses of the bundled libraries are in the `licenses` folder after installation.

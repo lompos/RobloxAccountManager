@@ -586,8 +586,8 @@ public sealed class RobloxApi : IRobloxApi, IDisposable
         if (response.StatusCode == HttpStatusCode.Unauthorized && hasSession)
             throw new RamException(
                 ErrorCode.SessionExpired,
-                "Die Roblox-Sitzung ist abgelaufen.",
-                "Melde dich erneut bei Roblox an.");
+                L.T("The Roblox session has expired."),
+                L.T("Sign in to Roblox again."));
         if (response.StatusCode == HttpStatusCode.TooManyRequests)
             throw RateLimited(response);
         if (response.StatusCode == HttpStatusCode.Forbidden)
@@ -599,8 +599,8 @@ public sealed class RobloxApi : IRobloxApi, IDisposable
         if (IsServerError(response.StatusCode))
             throw new RamException(
                 ErrorCode.NetworkUnavailable,
-                "Roblox antwortet gerade nicht.",
-                "Versuche es später erneut.");
+                L.T("Roblox is not responding right now."),
+                L.T("Try again later."));
         if (response.StatusCode != HttpStatusCode.OK)
             throw Changed();
     }
@@ -620,8 +620,8 @@ public sealed class RobloxApi : IRobloxApi, IDisposable
         var retry = TimeSpan.FromSeconds(seconds ?? 30);
         return new RamException(
             ErrorCode.RateLimited,
-            "Roblox hat zu viele Anfragen erhalten.",
-            "Bitte warte einen Moment und versuche es erneut.")
+            L.T("Roblox received too many requests."),
+            L.T("Please wait a moment and try again."))
         {
             RetryAfter = retry,
         };
@@ -753,23 +753,23 @@ public sealed class RobloxApi : IRobloxApi, IDisposable
 
     private static RamException NetworkUnavailable() => new(
         ErrorCode.NetworkUnavailable,
-        "Roblox ist gerade nicht erreichbar.",
-        "Prüfe deine Internetverbindung und versuche es erneut.");
+        L.T("Roblox cannot be reached right now."),
+        L.T("Check your internet connection and try again."));
 
     private static RamException VerificationRequired() => new(
         ErrorCode.VerificationRequired,
-        "Roblox verlangt eine Bestätigung.",
-        "Öffne den Account im Browserfenster der App und schließe die Prüfung ab.");
+        L.T("Roblox asks for a verification."),
+        L.T("Open the account in the app’s browser window and complete the check."));
 
     private static RamException Changed() => new(
         ErrorCode.RobloxChanged,
-        "Roblox hat eine unerwartete Antwort gesendet.",
-        "Roblox hat vermutlich etwas geändert. Versuche es später erneut oder installiere eine neuere Version der App.");
+        L.T("Roblox sent an unexpected answer."),
+        L.T("Roblox has probably changed something. Try again later or install a newer version of the app."));
 
     private static RamException PrivateServerUnavailable() => new(
         ErrorCode.PrivateServerUnavailable,
-        "Der private Server ist nicht verfügbar.",
-        "Prüfe den Einladungslink und versuche es erneut.");
+        L.T("The private server is not available."),
+        L.T("Check the invite link and try again."));
 
     private static SocketsHttpHandler CreateProductionHandler() => new()
     {

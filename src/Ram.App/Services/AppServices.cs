@@ -88,7 +88,7 @@ public sealed class GameService(IAccountStore store, IRobloxApi api)
                     {
                         entry.IconUrl = info.IconUrl;
                         if (target.DisplayName is null)
-                            entry.Name = target.Kind == LaunchTargetKind.PrivateServer ? $"{info.Name} (Privatserver)" : info.Name;
+                            entry.Name = target.Kind == LaunchTargetKind.PrivateServer ? L.F($"{info.Name} (private server)") : info.Name;
                     }
                 }
                 catch (RamException) { }
@@ -116,8 +116,8 @@ public sealed class GameService(IAccountStore store, IRobloxApi api)
 
     private static string DefaultName(LaunchTarget t) => t.Kind switch
     {
-        LaunchTargetKind.PrivateServer => "Privatserver",
-        LaunchTargetKind.FollowUser => $"Spieler {t.FollowUserId}",
-        _ => $"Spiel {t.PlaceId}",
+        LaunchTargetKind.PrivateServer => L.T("Private server"),
+        LaunchTargetKind.FollowUser => L.F($"Player {t.FollowUserId}"),
+        _ => L.F($"Game {t.PlaceId}"),
     };
 }

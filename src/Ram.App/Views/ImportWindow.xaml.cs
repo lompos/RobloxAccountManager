@@ -6,20 +6,20 @@ namespace Ram.App.Views;
 
 public partial class ImportWindow : Window
 {
-    private static readonly IReadOnlyDictionary<ImportField, string> FieldNames = new Dictionary<ImportField, string>
+    private static IReadOnlyDictionary<ImportField, string> FieldNames => new Dictionary<ImportField, string>
     {
-        [ImportField.Ignore] = "Nicht importieren",
-        [ImportField.Username] = "Benutzername",
-        [ImportField.Password] = "Passwort",
-        [ImportField.Email] = "E-Mail",
-        [ImportField.EmailPassword] = "E-Mail-Passwort",
-        [ImportField.AdditionalNote] = "Notiz",
-        [ImportField.SecretQuestion] = "Sicherheitsfrage",
-        [ImportField.SecretAnswer] = "Sicherheitsantwort",
-        [ImportField.FirstName] = "Vorname",
-        [ImportField.LastName] = "Nachname",
-        [ImportField.Country] = "Land",
-        [ImportField.DateOfBirth] = "Geburtsdatum",
+        [ImportField.Ignore] = L.T("Do not import"),
+        [ImportField.Username] = L.T("Username"),
+        [ImportField.Password] = L.T("Password"),
+        [ImportField.Email] = L.T("Email"),
+        [ImportField.EmailPassword] = L.T("Email password"),
+        [ImportField.AdditionalNote] = L.T("Note"),
+        [ImportField.SecretQuestion] = L.T("Security question"),
+        [ImportField.SecretAnswer] = L.T("Security answer"),
+        [ImportField.FirstName] = L.T("First name"),
+        [ImportField.LastName] = L.T("Last name"),
+        [ImportField.Country] = L.T("Country"),
+        [ImportField.DateOfBirth] = L.T("Date of birth"),
         [ImportField.G2GCodeId] = "G2G Code ID",
         [ImportField.CharacterId] = "Character ID",
     };
@@ -33,13 +33,13 @@ public partial class ImportWindow : Window
     {
         InitializeComponent();
         (_vm, _document) = (viewModel, document);
-        PreviewTitle.Text = $"Vorschau von {fileName}";
+        PreviewTitle.Text = L.F($"Preview of {fileName}");
         GroupBox.ItemsSource = _vm.Groups.Select(g => g.Name).ToList();
 
         var importer = _vm.Services.Importer;
         var known = importer.DetectKnownFormat(document);
         var fields = known ?? importer.SuggestMapping(document);
-        _mapping = [.. document.Headers.Select((h, i) => new MappingRow(h.Trim().Length > 0 ? h : $"Spalte {i + 1}", fields[i]))];
+        _mapping = [.. document.Headers.Select((h, i) => new MappingRow(h.Trim().Length > 0 ? h : L.F($"Column {i + 1}"), fields[i]))];
         MappingList.ItemsSource = _mapping;
         BackButton.Visibility = known is null ? Visibility.Visible : Visibility.Collapsed;
         if (known is null) MappingPage.Visibility = Visibility.Visible;
@@ -51,7 +51,7 @@ public partial class ImportWindow : Window
         var twice = _mapping.Where(m => m.Field != ImportField.Ignore).GroupBy(m => m.Field).FirstOrDefault(g => g.Count() > 1);
         if (twice is not null)
         {
-            MappingError.Text = $"„{FieldNames[twice.Key]}“ ist mehrfach zugeordnet.";
+            MappingError.Text = L.F($"“{FieldNames[twice.Key]}” is assigned more than once.");
             return;
         }
         try { ShowPreview(); }
@@ -81,11 +81,11 @@ public partial class ImportWindow : Window
         if (_preview is null) return;
         var update = UpdateBox.IsChecked == true;
         var existing = _preview.Rows.Count(r => r.State == ImportRowState.AlreadyExists);
-        PreviewSummary.Text = $"{_preview.NewCount} neu, {_preview.DuplicateCount} doppelt, {_preview.InvalidCount} fehlerhaft. " +
-            (_preview.InvalidCount > 0 ? "Fehlerhafte Zeilen werden ausgelassen, alle anderen importiert." : "Passwörter sind verdeckt.");
+        PreviewSummary.Text = L.F($"{_preview.NewCount} new, {_preview.DuplicateCount} duplicate, {_preview.InvalidCount} invalid. ") +
+            (_preview.InvalidCount > 0 ? L.T("Invalid rows are skipped, all others are imported.") : L.T("Passwords are hidden."));
         Rows.ItemsSource = _preview.Rows.Select(r => new PreviewRow(r, update)).ToList();
         var total = _preview.NewCount + (update ? existing : 0);
-        ImportButton.Content = total == 1 ? "1 Account importieren" : $"{total} Accounts importieren";
+        ImportButton.Content = total == 1 ? L.T("Import 1 account") : L.F($"Import {total} accounts");
         ImportButton.IsEnabled = total > 0;
     }
 
@@ -110,8 +110,8 @@ public partial class ImportWindow : Window
                     updated++;
                 }
             _vm.ReloadRows();
-            _vm.ShowNotice($"{added.Count} Accounts importiert{(updated > 0 ? $", {updated} aktualisiert" : "")}.",
-                "Zum Anmelden Accounts auswählen, Rechtsklick und „Anmelden“.");
+            _vm.ShowNotice(L.F($"Accounts imported: {added.Count}, updated: {updated}."),
+                L.T("To sign in, select accounts, right-click and choose “Sign in”."));
         });
         Close();
     }
@@ -146,19 +146,19 @@ public partial class ImportWindow : Window
     {
         public int LineNumber => row.LineNumber;
         public string Username => row.Username;
-        public string Password => row.Secrets.Password.Length > 0 ? "••••••••" : "Fehlt";
+        public string Password => row.Secrets.Password.Length > 0 ? "••••••••" : L.T("Missing");
         public string Extras => new[]
         {
-            (row.Secrets.Email.Length > 0, "E-Mail"),
-            (row.Secrets.SecretAnswer.Length > 0, "Frage"),
-            (row.Secrets.AdditionalNote.Length > 0, "Notiz"),
+            (row.Secrets.Email.Length > 0, L.T("Email")),
+            (row.Secrets.SecretAnswer.Length > 0, L.T("Question")),
+            (row.Secrets.AdditionalNote.Length > 0, L.T("Note")),
         }.Where(x => x.Item1).Select(x => x.Item2) is var parts ? string.Join(", ", parts) : "";
         public string Result => row.State switch
         {
-            ImportRowState.New => "Neu",
-            ImportRowState.AlreadyExists => update ? "Wird aktualisiert" : "Schon vorhanden",
-            ImportRowState.DuplicateInFile => "Doppelt in Datei",
-            _ => "Fehler",
+            ImportRowState.New => L.T("New"),
+            ImportRowState.AlreadyExists => update ? L.T("Will be updated") : L.T("Already saved"),
+            ImportRowState.DuplicateInFile => L.T("Duplicate in file"),
+            _ => L.T("Error"),
         };
         public string? Message => row.Message;
     }

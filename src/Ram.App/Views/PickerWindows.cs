@@ -34,20 +34,20 @@ public sealed class GamesWindow : Window
     {
         _services = services;
         Style = (Style)Application.Current.FindResource("Ram.Window");
-        Title = "Spiel auswählen";
+        Title = L.T("Choose a game");
         (Width, Height, MinWidth, MinHeight) = (560, 640, 400, 360);
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
 
         _info = new TextBlock { Style = (Style)FindResource("Ram.Note"), Margin = new Thickness(0, 8, 0, 8) };
-        System.Windows.Automation.AutomationProperties.SetName(_search, "Spiel bei Roblox suchen");
-        System.Windows.Automation.AutomationProperties.SetName(_list, "Spiele");
+        System.Windows.Automation.AutomationProperties.SetName(_search, L.T("Search games on Roblox"));
+        System.Windows.Automation.AutomationProperties.SetName(_list, L.T("Games"));
 
-        var choose = new Button { Content = "Auswählen", IsDefault = true };
+        var choose = new Button { Content = L.T("Select"), IsDefault = true };
         choose.SetResourceReference(StyleProperty, "AccentButtonStyle");
         choose.Click += (_, _) => Choose();
-        var cancel = new Button { Content = "Abbrechen", IsCancel = true, Margin = new Thickness(0, 0, 8, 0) };
-        var remove = new Button { Content = "Aus Liste entfernen" };
+        var cancel = new Button { Content = L.T("Cancel"), IsCancel = true, Margin = new Thickness(0, 0, 8, 0) };
+        var remove = new Button { Content = L.T("Remove from list") };
         remove.Click += async (_, _) =>
         {
             if (_list.SelectedItem is not GameItem { Entry: { } entry }) return;
@@ -114,10 +114,10 @@ public sealed class GamesWindow : Window
         var favorites = _services.Games.Favorites;
         var recent = _services.Games.Recent.Where(g => !g.IsFavorite).ToList();
         _info.Text = favorites.Count + recent.Count == 0
-            ? "Noch keine Spiele gespeichert. Tippe einen Namen, um bei Roblox zu suchen."
-            : "Favoriten und zuletzt gespielt. Tippe einen Namen, um bei Roblox zu suchen.";
-        Show([.. favorites.Select(g => new GameItem(g.Target, g.Name, "Favorit", g.IconUrl, g)),
-              .. recent.Select(g => new GameItem(g.Target, g.Name, $"Zuletzt am {g.LastPlayedAt?.LocalDateTime:dd.MM.yyyy}", g.IconUrl, g))]);
+            ? L.T("No saved games yet. Type a name to search on Roblox.")
+            : L.T("Favorites and recently played. Type a name to search on Roblox.");
+        Show([.. favorites.Select(g => new GameItem(g.Target, g.Name, L.T("Favorite"), g.IconUrl, g)),
+              .. recent.Select(g => new GameItem(g.Target, g.Name, L.F($"Last played {L.Date(g.LastPlayedAt!.Value.LocalDateTime)}"), g.IconUrl, g))]);
     }
 
     private async Task SearchAsync()
@@ -133,11 +133,11 @@ public sealed class GamesWindow : Window
         try
         {
             await Task.Delay(400, cancel.Token);
-            _info.Text = "Suche läuft";
+            _info.Text = L.T("Searching");
             var games = await Task.Run(() => _services.Api.SearchGamesAsync(query, cancel.Token), cancel.Token);
             if (cancel.IsCancellationRequested) return;
-            _info.Text = games.Count == 0 ? "Kein Spiel gefunden." : "Suchergebnisse von Roblox";
-            Show([.. games.Select(g => new GameItem(new LaunchTarget { Kind = LaunchTargetKind.Place, PlaceId = g.PlaceId }, g.Name, $"{g.Playing:N0} spielen gerade", g.IconUrl, null))]);
+            _info.Text = games.Count == 0 ? L.T("No game found.") : L.T("Search results from Roblox");
+            Show([.. games.Select(g => new GameItem(new LaunchTarget { Kind = LaunchTargetKind.Place, PlaceId = g.PlaceId }, g.Name, L.F($"{g.Playing:N0} playing now"), g.IconUrl, null))]);
         }
         catch (OperationCanceledException) { }
         catch (RamException e) when (!cancel.IsCancellationRequested) { _info.Text = $"{e.Message} {e.Hint}"; }
@@ -166,8 +166,8 @@ public sealed class ServersWindow : Window
     private readonly AppServices _services;
     private readonly long _placeId;
     private readonly ListView _list = new();
-    private readonly CheckBox _smallest = new() { Content = "Kleinste Server zuerst", IsChecked = true };
-    private readonly Button _more = new() { Content = "Mehr laden", IsEnabled = false };
+    private readonly CheckBox _smallest = new() { Content = L.T("Smallest servers first"), IsChecked = true };
+    private readonly Button _more = new() { Content = L.T("Load more"), IsEnabled = false };
     private readonly TextBlock _info;
     private readonly List<ServerInfo> _servers = [];
     private string? _cursor;
@@ -176,20 +176,20 @@ public sealed class ServersWindow : Window
     {
         (_services, _placeId) = (services, placeId);
         Style = (Style)Application.Current.FindResource("Ram.Window");
-        Title = "Server auswählen";
+        Title = L.T("Choose a server");
         (Width, Height, MinWidth, MinHeight) = (560, 600, 420, 360);
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
         _info = new TextBlock { Style = (Style)FindResource("Ram.Note"), Margin = new Thickness(0, 6, 0, 10) };
 
         var grid = new GridView();
-        grid.Columns.Add(new GridViewColumn { Header = "Spieler", Width = 110, DisplayMemberBinding = new Binding { Converter = new ServerText(s => $"{s.Playing} von {s.MaxPlayers}") } });
-        grid.Columns.Add(new GridViewColumn { Header = "Ping", Width = 90, DisplayMemberBinding = new Binding { Converter = new ServerText(s => s.Ping is { } p ? $"{p} ms" : "Unbekannt") } });
-        grid.Columns.Add(new GridViewColumn { Header = "Server-ID", Width = 270, DisplayMemberBinding = new Binding(nameof(ServerInfo.JobId)) });
+        grid.Columns.Add(new GridViewColumn { Header = L.T("Players"), Width = 110, DisplayMemberBinding = new Binding { Converter = new ServerText(s => L.F($"{s.Playing} of {s.MaxPlayers}")) } });
+        grid.Columns.Add(new GridViewColumn { Header = "Ping", Width = 90, DisplayMemberBinding = new Binding { Converter = new ServerText(s => s.Ping is { } p ? $"{p} ms" : L.T("Unknown")) } });
+        grid.Columns.Add(new GridViewColumn { Header = L.T("Server ID"), Width = 270, DisplayMemberBinding = new Binding(nameof(ServerInfo.JobId)) });
         _list.View = grid;
         _list.MouseDoubleClick += (_, _) => Choose();
 
-        var choose = new Button { Content = "Auswählen", IsDefault = true, Margin = new Thickness(8, 0, 0, 0) };
+        var choose = new Button { Content = L.T("Select"), IsDefault = true, Margin = new Thickness(8, 0, 0, 0) };
         choose.SetResourceReference(StyleProperty, "AccentButtonStyle");
         choose.Click += (_, _) => Choose();
         _more.Click += async (_, _) => await LoadAsync(_cursor);
@@ -197,7 +197,7 @@ public sealed class ServersWindow : Window
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
         buttons.Children.Add(_more);
-        buttons.Children.Add(new Button { Content = "Abbrechen", IsCancel = true, Margin = new Thickness(8, 0, 0, 0) });
+        buttons.Children.Add(new Button { Content = L.T("Cancel"), IsCancel = true, Margin = new Thickness(8, 0, 0, 0) });
         buttons.Children.Add(choose);
 
         var root = new DockPanel { Margin = new Thickness(24, 20, 24, 20) };
@@ -216,7 +216,7 @@ public sealed class ServersWindow : Window
     private async Task LoadAsync(string? cursor)
     {
         _more.IsEnabled = _smallest.IsEnabled = false;
-        _info.Text = "Server werden geladen";
+        _info.Text = L.T("Loading servers");
         try
         {
             var smallest = _smallest.IsChecked == true;
@@ -224,7 +224,7 @@ public sealed class ServersWindow : Window
             _servers.AddRange(page.Servers);
             _cursor = page.NextCursor;
             _list.ItemsSource = _servers.ToList();
-            _info.Text = _servers.Count == 0 ? "Gerade gibt es keine öffentlichen Server." : $"{_servers.Count} Server. Roblox erlaubt nur wenige Abfragen pro Minute.";
+            _info.Text = _servers.Count == 0 ? L.T("There are no public servers right now.") : L.F($"{_servers.Count} servers. Roblox allows only a few requests per minute.");
         }
         catch (RamException e) { _info.Text = $"{e.Message} {e.Hint}"; }
         finally

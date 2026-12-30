@@ -41,14 +41,14 @@ public sealed partial class AccountRow : ObservableObject
 
     public string StatusText => Status switch
     {
-        AccountStatus.NotSignedIn => "Nicht angemeldet",
-        AccountStatus.SignedIn => "Angemeldet",
-        AccountStatus.SessionExpired => "Anmeldung abgelaufen",
-        AccountStatus.Queued => "Wartet",
-        AccountStatus.Launching => "Startet",
-        AccountStatus.ClientOpen => "Roblox offen",
-        AccountStatus.InGame => "Im Spiel",
-        _ => "Fehler",
+        AccountStatus.NotSignedIn => L.T("Not signed in"),
+        AccountStatus.SignedIn => L.T("Signed in"),
+        AccountStatus.SessionExpired => L.T("Sign-in expired"),
+        AccountStatus.Queued => L.T("Queued"),
+        AccountStatus.Launching => L.T("Starting"),
+        AccountStatus.ClientOpen => L.T("Roblox open"),
+        AccountStatus.InGame => L.T("In game"),
+        _ => L.T("Error"),
     };
 
     public string? StatusDetail => _runtime is { Message: { Length: > 0 } m } r && r.Status == Status
@@ -77,14 +77,14 @@ public sealed partial class AccountRow : ObservableObject
 
     private static string FormatAge(DateTimeOffset? time)
     {
-        if (time is null) return "Noch nie";
+        if (time is null) return L.T("Never");
         var days = (DateTime.Today - time.Value.LocalDateTime.Date).Days;
         return days switch
         {
-            <= 0 => $"Heute, {time.Value.LocalDateTime:HH:mm}",
-            1 => "Gestern",
-            < 30 => $"Vor {days} Tagen",
-            _ => time.Value.LocalDateTime.ToString("dd.MM.yyyy"),
+            <= 0 => L.F($"Today, {time.Value.LocalDateTime:HH:mm}"),
+            1 => L.T("Yesterday"),
+            < 30 => L.F($"{days} days ago"),
+            _ => L.Date(time.Value.LocalDateTime),
         };
     }
 }

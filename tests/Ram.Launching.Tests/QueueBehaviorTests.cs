@@ -27,13 +27,13 @@ public sealed class QueueBehaviorTests
         var second = TestData.Account(userId: 1002);
         using var harness = NewHarness(first, second);
         harness.Api.TicketErrors[first.Id] = new Queue<Exception>([
-            new RamException(ErrorCode.RobloxNotInstalled, "Roblox fehlt.", "Installieren Sie Roblox."),
+            new RamException(ErrorCode.RobloxNotInstalled, "Roblox is missing.", "Install Roblox."),
         ]);
         harness.Service.Enqueue([first.Id, second.Id], null);
 
         await harness.AdvanceUntilAsync(() => harness.Service.IsRunning(second.Id), TimeSpan.FromSeconds(30));
         Assert.Equal(AccountStatus.Error, harness.LastStatus(first.Id));
-        Assert.Equal("Roblox fehlt.", harness.LastChange(first.Id)?.Message);
+        Assert.Equal("Roblox is missing.", harness.LastChange(first.Id)?.Message);
         Assert.Equal(AccountStatus.ClientOpen, harness.LastStatus(second.Id));
     }
 
@@ -44,17 +44,17 @@ public sealed class QueueBehaviorTests
         var verification = TestData.Account(userId: 1002);
         var unknown = TestData.Account(userId: 1003);
         using var harness = NewHarness(expired, verification, unknown);
-        harness.Api.TicketErrors[expired.Id] = Errors(new RamException(ErrorCode.SessionExpired, "Sitzung abgelaufen.", "Erneut anmelden."));
-        harness.Api.TicketErrors[verification.Id] = Errors(new RamException(ErrorCode.VerificationRequired, "Bestätigung nötig.", "Bestätigen Sie die Anfrage."));
-        harness.Api.TicketErrors[unknown.Id] = Errors(new RamException(ErrorCode.InvalidTarget, "Ziel ungültig.", "Anderes Ziel wählen."));
+        harness.Api.TicketErrors[expired.Id] = Errors(new RamException(ErrorCode.SessionExpired, "Session expired.", "Sign in again."));
+        harness.Api.TicketErrors[verification.Id] = Errors(new RamException(ErrorCode.VerificationRequired, "Verification needed.", "Confirm the request."));
+        harness.Api.TicketErrors[unknown.Id] = Errors(new RamException(ErrorCode.InvalidTarget, "Invalid target.", "Choose another target."));
         harness.Service.Enqueue([expired.Id, verification.Id, unknown.Id], null);
 
         await harness.AdvanceUntilAsync(() => harness.LastStatus(unknown.Id) == AccountStatus.Error, TimeSpan.FromSeconds(70));
         Assert.Equal(AccountStatus.SessionExpired, harness.LastStatus(expired.Id));
         Assert.Equal(AccountStatus.Error, harness.LastStatus(verification.Id));
-        Assert.Equal("Bestätigung nötig.", harness.LastChange(verification.Id)?.Message);
-        Assert.Equal("Ziel ungültig.", harness.LastChange(unknown.Id)?.Message);
-        Assert.Equal("Anderes Ziel wählen.", harness.LastChange(unknown.Id)?.Hint);
+        Assert.Equal("Verification needed.", harness.LastChange(verification.Id)?.Message);
+        Assert.Equal("Invalid target.", harness.LastChange(unknown.Id)?.Message);
+        Assert.Equal("Choose another target.", harness.LastChange(unknown.Id)?.Hint);
     }
 
     [Fact]
@@ -65,16 +65,16 @@ public sealed class QueueBehaviorTests
         using var harness = NewHarness(network, unexpected);
         harness.Api.TicketErrors[network.Id] = Errors(
             new RamException(ErrorCode.NetworkUnavailable, "Netzwerk fehlt.", "Verbinden Sie sich."),
-            new RamException(ErrorCode.NetworkUnavailable, "Netzwerk weiterhin fehlt.", "Später versuchen."));
+            new RamException(ErrorCode.NetworkUnavailable, "Network still missing.", "Try later."));
         harness.Api.TicketErrors[unexpected.Id] = Errors(new InvalidOperationException("invented-ticket invented-cookie"));
         harness.Service.Enqueue([network.Id, unexpected.Id], null);
 
         await harness.AdvanceUntilAsync(() => harness.LastStatus(unexpected.Id) == AccountStatus.Error, TimeSpan.FromSeconds(20));
         Assert.Equal(2, harness.Api.TicketRequests.Count(id => id == network.Id));
-        Assert.Equal("Netzwerk weiterhin fehlt.", harness.LastChange(network.Id)?.Message);
+        Assert.Equal("Network still missing.", harness.LastChange(network.Id)?.Message);
         Assert.DoesNotContain(harness.Changes, change => change.Message?.Contains("invented-ticket", StringComparison.Ordinal) == true ||
             change.Message?.Contains("invented-cookie", StringComparison.Ordinal) == true);
-        Assert.Equal("Ein unerwarteter Fehler ist beim Starten des Clients aufgetreten.", harness.LastChange(unexpected.Id)?.Message);
+        Assert.Equal("An unexpected error occurred while starting the client.", harness.LastChange(unexpected.Id)?.Message);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class QueueBehaviorTests
         Assert.Equal(4, harness.Api.TicketRequests.Count(id => id == account.Id));
         Assert.True(requestTimes.Count >= 4);
         for (var i = 1; i < 4; i++) Assert.True(requestTimes[i] - requestTimes[i - 1] >= TimeSpan.FromSeconds(2));
-        Assert.Contains(harness.Changes, change => change.Message?.Contains("Roblox bremst gerade", StringComparison.Ordinal) == true);
+        Assert.Contains(harness.Changes, change => change.Message?.Contains("Roblox is limiting requests", StringComparison.Ordinal) == true);
     }
 
     [Fact]
@@ -159,7 +159,7 @@ public sealed class QueueBehaviorTests
         harness.Processes.AddProcess(TestData.Process(null, account.BrowserTrackerId));
 
         await harness.AdvanceUntilAsync(() => harness.LastStatus(account.Id) == AccountStatus.Error, TimeSpan.FromSeconds(130));
-        Assert.Equal("Der Roblox-Client ist nicht gestartet oder sein Fenster ist nicht erschienen.", harness.LastChange(account.Id)?.Message);
+        Assert.Equal("The Roblox client did not start or its window did not appear.", harness.LastChange(account.Id)?.Message);
         Assert.False(harness.Service.IsRunning(account.Id));
     }
 
@@ -255,7 +255,7 @@ public sealed class QueueBehaviorTests
         var first = TestData.Account(userId: 1001);
         var second = TestData.Account(userId: 1002);
         using var harness = NewHarness(first, second);
-        harness.Api.TicketErrors[first.Id] = Errors(new RamException(ErrorCode.VerificationRequired, "Bestätigung.", "Bestätigen."));
+        harness.Api.TicketErrors[first.Id] = Errors(new RamException(ErrorCode.VerificationRequired, "Verification.", "Confirm."));
         harness.Service.Enqueue([first.Id, second.Id], null);
         await LaunchServiceTests.WaitForAsync(() => harness.LastStatus(first.Id) == AccountStatus.Error);
         await harness.Service.StopAsync(first.Id);

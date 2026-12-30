@@ -24,7 +24,7 @@ public enum ErrorCode
 }
 
 /// <summary>
-/// The only exception type shown to users. Message = what happened, Hint = what to do about it (both German).
+/// The only exception type shown to users. Message = what happened, Hint = what to do about it (both translated through L).
 /// Never put passwords, cookies, tickets, URLs with codes or response bodies into either text.
 /// </summary>
 public sealed class RamException : Exception

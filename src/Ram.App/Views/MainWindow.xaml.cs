@@ -43,17 +43,24 @@ public partial class MainWindow : Window
 
     private System.Windows.Forms.NotifyIcon CreateTrayIcon()
     {
-        var menu = new System.Windows.Forms.ContextMenuStrip();
-        menu.Items.Add("Öffnen", null, (_, _) => ShowFromTray());
-        menu.Items.Add("Beenden", null, (_, _) => _ = ExitAsync());
         var icon = new System.Windows.Forms.NotifyIcon
         {
             Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!),
             Text = "Roblox Account Manager",
-            ContextMenuStrip = menu,
+            ContextMenuStrip = new System.Windows.Forms.ContextMenuStrip(),
         };
+        FillTrayMenu(icon);
+        L.Changed += () => FillTrayMenu(icon);
         icon.DoubleClick += (_, _) => ShowFromTray();
         return icon;
+    }
+
+private void FillTrayMenu(System.Windows.Forms.NotifyIcon icon)
+    {
+        var items = icon.ContextMenuStrip!.Items;
+        items.Clear();
+        items.Add(L.T("Open"), null, (_, _) => ShowFromTray());
+        items.Add(L.T("Exit"), null, (_, _) => _ = ExitAsync());
     }
 
     public void StartInTray() => _tray.Visible = true;
@@ -77,7 +84,7 @@ public partial class MainWindow : Window
                 if (!_tray.Visible)
                 {
                     _tray.Visible = true;
-                    _tray.ShowBalloonTip(4000, "Läuft weiter", "Auto-Rejoin bleibt aktiv. Beenden kannst du die App über dieses Symbol.", System.Windows.Forms.ToolTipIcon.None);
+                    _tray.ShowBalloonTip(4000, L.T("Still running"), L.T("Auto-rejoin stays active. You can exit the app through this icon."), System.Windows.Forms.ToolTipIcon.None);
                 }
             }
             else _ = ExitAsync();
@@ -158,7 +165,7 @@ public partial class MainWindow : Window
         CopyPasswordItem.IsEnabled = single && rows[0].Account.HasPassword;
 
         GroupMenu.Items.Clear();
-        var none = new MenuItem { Header = "Keine Gruppe" };
+        var none = new MenuItem { Header = L.T("No group") };
         none.Click += (_, _) => _ = _vm.MoveToGroupAsync(rows, null);
         GroupMenu.Items.Add(none);
         foreach (var group in _vm.Groups)
@@ -168,7 +175,7 @@ public partial class MainWindow : Window
             GroupMenu.Items.Add(item);
         }
         GroupMenu.Items.Add(new Separator());
-        var create = new MenuItem { Header = "Neue Gruppe" };
+        var create = new MenuItem { Header = L.T("New group") };
         create.Click += (_, _) => _ = CreateGroupAsync(rows);
         GroupMenu.Items.Add(create);
     }
@@ -180,8 +187,8 @@ public partial class MainWindow : Window
     private void OnSignOut(object sender, RoutedEventArgs e)
     {
         var rows = Selected;
-        if (MessageDialog.Confirm(this, rows.Count == 1 ? $"„{rows[0].Title}“ abmelden?" : $"{rows.Count} Accounts abmelden?",
-            "Die App vergisst die Anmeldung. Zugangsdaten bleiben gespeichert, zum Starten meldest du dich neu an.", "Abmelden"))
+        if (MessageDialog.Confirm(this, rows.Count == 1 ? L.F($"Sign out “{rows[0].Title}”?") : L.F($"Sign out {rows.Count} accounts?"),
+            L.T("The app forgets the sign-in. Saved credentials stay, but you have to sign in again before launching."), L.T("Sign out")))
             _ = _vm.SignOutAsync(rows);
     }
 
@@ -221,7 +228,7 @@ public partial class MainWindow : Window
             _ = _vm.GuardedAsync(async () =>
             {
                 SecretClipboard.Copy((await Services.Store.GetSecretsAsync(row.Id)).Password);
-                _vm.ShowNotice("Passwort kopiert.", "Es wird in 30 Sekunden aus der Zwischenablage gelöscht.");
+                _vm.ShowNotice(L.T("Password copied."), L.T("It will be removed from the clipboard in 30 seconds."));
             });
     }
 
@@ -239,8 +246,8 @@ public partial class MainWindow : Window
     {
         var rows = Selected;
         if (rows.Count == 0) return;
-        var what = rows.Count == 1 ? $"„{rows[0].Title}“ löschen?" : $"{rows.Count} Accounts löschen?";
-        if (MessageDialog.Confirm(this, what, "Die gespeicherten Zugangsdaten werden aus der App entfernt. Der Roblox-Account selbst bleibt bestehen.", "Löschen"))
+        var what = rows.Count == 1 ? L.F($"Delete “{rows[0].Title}”?") : L.F($"Delete {rows.Count} accounts?");
+        if (MessageDialog.Confirm(this, what, L.T("The saved credentials are removed from the app. The Roblox account itself stays."), L.T("Delete")))
             _ = _vm.DeleteAsync(rows);
     }
 
@@ -264,7 +271,7 @@ public partial class MainWindow : Window
 
     private void OnImport(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Filter = "CSV-Dateien|*.csv;*.txt|Alle Dateien|*.*", Title = "CSV-Datei auswählen" };
+        var dialog = new OpenFileDialog { Filter = $"{L.T("CSV files")}|*.csv;*.txt|{L.T("All files")}|*.*", Title = L.T("Choose a CSV file") };
         if (dialog.ShowDialog(this) == true) StartImport(dialog.FileName);
     }
 
@@ -292,7 +299,7 @@ public partial class MainWindow : Window
         DropHint.Visibility = Visibility.Collapsed;
         if (e.Data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files)
         {
-            if (files.Length > 1) _vm.ShowNotice("Es wird nur die erste Datei importiert.", "Ziehe weitere Dateien danach einzeln herein.");
+            if (files.Length > 1) _vm.ShowNotice(L.T("Only the first file is imported."), L.T("Drop the other files afterwards, one at a time."));
             // Let Explorer finish the drag operation before a dialog opens.
             Dispatcher.BeginInvoke(() => StartImport(files[0]));
         }
@@ -336,20 +343,20 @@ public partial class MainWindow : Window
 
     private Task CreateGroupAsync(IReadOnlyList<AccountRow> rows) => _vm.GuardedAsync(async () =>
     {
-        if (PromptDialog.Ask(this, "Neue Gruppe", "Name der Gruppe", "", "Anlegen") is not { } name) return;
+        if (PromptDialog.Ask(this, L.T("New group"), L.T("Group name"), "", L.T("Create")) is not { } name) return;
         if (await _vm.AddGroupAsync(name) is { } group && rows.Count > 0) await _vm.MoveToGroupAsync(rows, group.Id);
     });
 
     private void OnRenameGroup(object sender, RoutedEventArgs e)
     {
-        if (_menuGroup is { } group && PromptDialog.Ask(this, "Gruppe umbenennen", "Neuer Name", group.Name, "Umbenennen") is { } name)
+        if (_menuGroup is { } group && PromptDialog.Ask(this, L.T("Rename group"), L.T("New name"), group.Name, L.T("Rename")) is { } name)
             _ = _vm.GuardedAsync(() => _vm.RenameGroupAsync(group, name));
     }
 
     private void OnDeleteGroup(object sender, RoutedEventArgs e)
     {
         if (_menuGroup is { } group &&
-            MessageDialog.Confirm(this, $"Gruppe „{group.Name}“ löschen?", "Die Accounts darin bleiben erhalten.", "Löschen"))
+            MessageDialog.Confirm(this, L.F($"Delete the group “{group.Name}”?"), L.T("The accounts in it stay."), L.T("Delete")))
             _ = _vm.GuardedAsync(() => _vm.DeleteGroupAsync(group));
     }
 
@@ -367,7 +374,7 @@ public partial class MainWindow : Window
 
     private void AskForPlayer()
     {
-        if (PromptDialog.Ask(this, "Spieler beitreten", "Benutzername des Spielers", "", "Übernehmen") is { } name) _ = _vm.JoinPlayerAsync(name);
+        if (PromptDialog.Ask(this, L.T("Join player"), L.T("Username of the player"), "", L.T("Use")) is { } name) _ = _vm.JoinPlayerAsync(name);
     }
 
     private void ShowProfiles()
@@ -375,20 +382,21 @@ public partial class MainWindow : Window
         var menu = new ContextMenu { PlacementTarget = ProfilesLink, Placement = System.Windows.Controls.Primitives.PlacementMode.Top };
         foreach (var profile in _vm.Profiles)
         {
-            var item = new MenuItem { Header = $"{profile.Name.Replace("_", "__")} starten", InputGestureText = profile.AccountIds.Count == 1 ? "1 Account" : $"{profile.AccountIds.Count} Accounts" };
+            var name = profile.Name.Replace("_", "__");
+            var item = new MenuItem { Header = L.F($"Launch {name}"), InputGestureText = profile.AccountIds.Count == 1 ? L.T("1 account") : L.F($"{profile.AccountIds.Count} accounts") };
             item.Click += (_, _) => _vm.LaunchProfile(profile);
             menu.Items.Add(item);
         }
         if (menu.Items.Count > 0) menu.Items.Add(new Separator());
-        var save = new MenuItem { Header = "Auswahl als Profil speichern", IsEnabled = _vm.Selection.Count > 0 && !_vm.TargetInvalid };
+        var save = new MenuItem { Header = L.T("Save selection as profile"), IsEnabled = _vm.Selection.Count > 0 && !_vm.TargetInvalid };
         save.Click += (_, _) =>
         {
-            if (PromptDialog.Ask(this, "Profil speichern", "Name für die ausgewählten Accounts und das Spiel", "", "Speichern") is { } name) _ = _vm.SaveProfileAsync(name);
+            if (PromptDialog.Ask(this, L.T("Save profile"), L.T("Name for the selected accounts and the game"), "", L.T("Save")) is { } name) _ = _vm.SaveProfileAsync(name);
         };
         menu.Items.Add(save);
         if (_vm.Profiles.Count > 0)
         {
-            var delete = new MenuItem { Header = "Profil löschen" };
+            var delete = new MenuItem { Header = L.T("Delete profile") };
             foreach (var profile in _vm.Profiles)
             {
                 var item = new MenuItem { Header = profile.Name.Replace("_", "__") };
@@ -404,7 +412,7 @@ public partial class MainWindow : Window
     {
         if (_vm.Target is not { PlaceId: > 0 } target)
         {
-            _vm.ShowNotice("Kein Spiel gewählt.", "Gib zuerst eine Place-ID ein oder wähle ein Spiel aus.");
+            _vm.ShowNotice(L.T("No game chosen."), L.T("Enter a place ID first or choose a game."));
             return;
         }
         var window = new ServersWindow(Services, target.PlaceId) { Owner = this };

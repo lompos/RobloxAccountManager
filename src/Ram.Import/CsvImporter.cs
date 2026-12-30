@@ -140,8 +140,8 @@ public sealed class CsvImporter : ICsvImporter
         {
             throw new RamException(
                 ErrorCode.Unknown,
-                "Es ist keine Spalte für den Benutzernamen zugeordnet.",
-                "Ordne einer Spalte „Benutzername“ zu.");
+                L.T("No column is assigned to the username."),
+                L.T("Assign “Username” to a column."));
         }
 
         var existingByUsername = new Dictionary<string, Account>(StringComparer.OrdinalIgnoreCase);
@@ -222,34 +222,34 @@ public sealed class CsvImporter : ICsvImporter
             if (username.Length == 0)
             {
                 result.Add(CreateRow(row.LineNumber, ImportRowState.Invalid, username, secrets,
-                    "Benutzername fehlt."));
+                    L.T("The username is missing.")));
                 continue;
             }
 
             if (!UsernamePattern.IsMatch(username))
             {
                 result.Add(CreateRow(row.LineNumber, ImportRowState.Invalid, username, secrets,
-                    "Der Benutzername muss aus 3 bis 20 Zeichen bestehen und darf nur Buchstaben, Ziffern und Unterstriche enthalten."));
+                    L.T("The username must have 3 to 20 characters and may only contain letters, digits and underscores.")));
                 continue;
             }
 
             if (existingByUsername.TryGetValue(username, out var existingAccount))
             {
                 result.Add(CreateRow(row.LineNumber, ImportRowState.AlreadyExists, username, secrets,
-                    "Dieser Account ist bereits gespeichert.", existingAccount.Id));
+                    L.T("This account is already saved."), existingAccount.Id));
                 continue;
             }
 
             if (firstNewLines.TryGetValue(username, out var firstLine))
             {
                 result.Add(CreateRow(row.LineNumber, ImportRowState.DuplicateInFile, username, secrets,
-                    $"Doppelter Benutzername. Bereits in Zeile {firstLine} vorhanden."));
+                    L.F($"Duplicate username. Already used in row {firstLine}.")));
                 continue;
             }
 
             firstNewLines.Add(username, row.LineNumber);
             var message = ScientificPasswordPattern.IsMatch(secrets.Password)
-                ? "Passwort sieht aus, als hätte Excel es gerundet (z. B. 1,23E+15). Bitte im Original prüfen."
+                ? L.T("The password looks as if Excel rounded it (e.g. 1.23E+15). Please check the original.")
                 : null;
             result.Add(CreateRow(row.LineNumber, ImportRowState.New, username, secrets, message));
         }
@@ -285,28 +285,28 @@ public sealed class CsvImporter : ICsvImporter
         }
         catch (FileNotFoundException exception)
         {
-            throw new RamException(ErrorCode.Unknown, "Die Datei wurde nicht gefunden.",
-                "Prüfe, ob die Datei verschoben oder umbenannt wurde.", exception);
+            throw new RamException(ErrorCode.Unknown, L.T("The file was not found."),
+                L.T("Check whether the file was moved or renamed."), exception);
         }
         catch (DirectoryNotFoundException exception)
         {
-            throw new RamException(ErrorCode.Unknown, "Der Ordner der Datei wurde nicht gefunden.",
-                "Prüfe, ob die Datei verschoben oder umbenannt wurde.", exception);
+            throw new RamException(ErrorCode.Unknown, L.T("The folder of the file was not found."),
+                L.T("Check whether the file was moved or renamed."), exception);
         }
         catch (UnauthorizedAccessException exception)
         {
-            throw new RamException(ErrorCode.Unknown, "Die Datei kann nicht gelesen werden.",
-                "Kopiere die Datei in einen eigenen Ordner, zum Beispiel „Dokumente“, und versuche es erneut.", exception);
+            throw new RamException(ErrorCode.Unknown, L.T("The file cannot be read."),
+                L.T("Copy the file to a folder of your own, for example “Documents”, and try again."), exception);
         }
         catch (IOException exception)
         {
-            throw new RamException(ErrorCode.Unknown, "Die Datei kann nicht gelesen werden.",
-                "Schließe die Datei in Excel und versuche es erneut.", exception);
+            throw new RamException(ErrorCode.Unknown, L.T("The file cannot be read."),
+                L.T("Close the file in Excel and try again."), exception);
         }
         catch (ArgumentException exception)
         {
-            throw new RamException(ErrorCode.Unknown, "Der Dateipfad ist ungültig.",
-                "Wähle die Datei noch einmal aus.", exception);
+            throw new RamException(ErrorCode.Unknown, L.T("The file path is invalid."),
+                L.T("Choose the file again."), exception);
         }
 
         ct.ThrowIfCancellationRequested();
@@ -338,8 +338,8 @@ public sealed class CsvImporter : ICsvImporter
         }
         catch (CsvParseException exception)
         {
-            throw new RamException(ErrorCode.Unknown, "Die CSV-Datei ist beschädigt.",
-                "Prüfe die Anführungszeichen in der ersten Zeile.", exception);
+            throw new RamException(ErrorCode.Unknown, L.T("The CSV file is damaged."),
+                L.T("Check the quotation marks in the first row."), exception);
         }
 
         ct.ThrowIfCancellationRequested();
@@ -349,8 +349,8 @@ public sealed class CsvImporter : ICsvImporter
         }
         if (document.Rows.Count == 0)
         {
-            throw new RamException(ErrorCode.Unknown, "Die Datei enthält nur die Kopfzeile.",
-                "Wähle eine Datei, die auch Accounts enthält.");
+            throw new RamException(ErrorCode.Unknown, L.T("The file contains only the header row."),
+                L.T("Choose a file that also contains accounts."));
         }
         return document;
     }
@@ -636,16 +636,16 @@ public sealed class CsvImporter : ICsvImporter
         };
 
     private static RamException EmptyFileError() =>
-        new(ErrorCode.Unknown, "Die Datei ist leer.",
-            "Wähle eine CSV-Datei mit Kopfzeile und Accounts.");
+        new(ErrorCode.Unknown, L.T("The file is empty."),
+            L.T("Choose a CSV file with a header row and accounts."));
 
     private static RamException TooLargeError() =>
-        new(ErrorCode.Unknown, "Die Datei ist größer als 50 MB.",
-            "Teile die Datei in mehrere kleinere auf.");
+        new(ErrorCode.Unknown, L.T("The file is larger than 50 MB."),
+            L.T("Split the file into several smaller ones."));
 
     private static RamException NotTextError(bool isExcel) =>
-        new(ErrorCode.Unknown, "Die Datei ist keine Textdatei.",
+        new(ErrorCode.Unknown, L.T("The file is not a text file."),
             isExcel
-                ? "Öffne sie in Excel und wähle „Speichern unter“ mit dem Typ CSV UTF-8. Bitte in Excel als CSV speichern."
-                : "Wähle eine CSV-Datei aus.");
+                ? L.T("Open it in Excel, choose “Save As” and pick the type CSV UTF-8.")
+                : L.T("Choose a CSV file."));
 }

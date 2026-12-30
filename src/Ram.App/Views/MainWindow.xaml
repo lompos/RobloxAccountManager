@@ -1,6 +1,7 @@
 <Window x:Class="Ram.App.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Ram.App.Services"
         xmlns:vm="clr-namespace:Ram.App.ViewModels"
         Title="Roblox Account Manager" MinWidth="880" MinHeight="520" Width="1240" Height="780"
         WindowStartupLocation="CenterScreen" AllowDrop="True"
@@ -17,16 +18,16 @@
     <!-- Side bar -->
     <DockPanel Margin="12,16,0,12">
       <StackPanel DockPanel.Dock="Bottom" Margin="0,8,12,0">
-        <Button Click="OnNewGroup" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Content="Neue Gruppe" />
-        <Button Click="OnSettings" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Content="Einstellungen" Margin="0,6,0,0" />
+        <Button Click="OnNewGroup" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Content="{l:T 'New group'}" />
+        <Button Click="OnSettings" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Content="{l:T 'Settings'}" Margin="0,6,0,0" />
       </StackPanel>
       <ListBox x:Name="FilterList" ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}"
                Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-               AutomationProperties.Name="Ansichten und Gruppen" ContextMenuOpening="OnFilterMenuOpening">
+               AutomationProperties.Name="{l:T 'Views and groups'}" ContextMenuOpening="OnFilterMenuOpening">
         <ListBox.ContextMenu>
           <ContextMenu>
-            <MenuItem Header="Gruppe umbenennen" Click="OnRenameGroup" />
-            <MenuItem Header="Gruppe löschen" Click="OnDeleteGroup" />
+            <MenuItem Header="{l:T 'Rename group'}" Click="OnRenameGroup" />
+            <MenuItem Header="{l:T 'Delete group'}" Click="OnDeleteGroup" />
           </ContextMenu>
         </ListBox.ContextMenu>
         <ListBox.ItemContainerStyle>
@@ -77,14 +78,14 @@
         <DockPanel Margin="20,16,20,12">
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
             <ComboBox ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" DisplayMemberPath="Name" Width="180"
-                      ToolTip="Sortierung" AutomationProperties.Name="Sortierung" />
-            <Button Content="CSV importieren" Click="OnImport" Margin="8,0,0,0" />
-            <Button Content="Account hinzufügen" Click="OnAdd" Margin="8,0,0,0" />
+                      ToolTip="{l:T 'Sort order'}" AutomationProperties.Name="{l:T 'Sort order'}" />
+            <Button Content="{l:T 'Import CSV'}" Click="OnImport" Margin="8,0,0,0" />
+            <Button Content="{l:T 'Add account'}" Click="OnAdd" Margin="8,0,0,0" />
           </StackPanel>
           <Grid Margin="0,0,16,0">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="420" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-            <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Accounts suchen" />
-            <TextBlock Text="Accounts suchen (Strg+F)" Foreground="{DynamicResource Ram.Muted}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False">
+            <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:T 'Search accounts'}" />
+            <TextBlock Text="{l:T 'Search accounts (Ctrl+F)'}" Foreground="{DynamicResource Ram.Muted}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False">
               <TextBlock.Style>
                 <Style TargetType="TextBlock">
                   <Setter Property="Visibility" Value="Collapsed" />
@@ -103,8 +104,8 @@
             </Style>
           </Border.Style>
           <DockPanel>
-            <Button DockPanel.Dock="Right" Style="{StaticResource Ram.IconButton}" Content="&#xE711;" Command="{Binding DismissNoticeCommand}" ToolTip="Schließen" AutomationProperties.Name="Meldung schließen" />
-            <Button DockPanel.Dock="Right" Content="Roblox schließen und fortfahren" Command="{Binding CloseRobloxCommand}" Margin="12,0"
+            <Button DockPanel.Dock="Right" Style="{StaticResource Ram.IconButton}" Content="&#xE711;" Command="{Binding DismissNoticeCommand}" ToolTip="{l:T 'Close'}" AutomationProperties.Name="{l:T 'Close message'}" />
+            <Button DockPanel.Dock="Right" Content="{l:T 'Close Roblox and continue'}" Command="{Binding CloseRobloxCommand}" Margin="12,0"
                     Visibility="{Binding ShowCloseRoblox, Converter={StaticResource Visible}}" />
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="{Binding Notice}" Style="{StaticResource Ram.Text}" FontWeight="SemiBold" />
@@ -121,20 +122,20 @@
                  KeyDown="OnListKeyDown" ContextMenuOpening="OnRowMenuOpening" AutomationProperties.Name="Accounts">
           <ListBox.ContextMenu>
             <ContextMenu>
-              <MenuItem Header="Starten" Click="OnLaunchRows" InputGestureText="Eingabe" />
-              <MenuItem Header="Stoppen" Click="OnStopRows" x:Name="StopItem" />
+              <MenuItem Header="{l:T 'Launch'}" Click="OnLaunchRows" InputGestureText="{l:T 'Enter'}" />
+              <MenuItem Header="{l:T 'Stop'}" Click="OnStopRows" x:Name="StopItem" />
               <Separator />
-              <MenuItem Header="Anmelden" Click="OnSignIn" />
-              <MenuItem Header="Im Browser öffnen" Click="OnOpenBrowser" x:Name="BrowserItem" />
-              <MenuItem Header="Anmeldung prüfen" Click="OnCheckSessions" />
-              <MenuItem Header="Abmelden" Click="OnSignOut" x:Name="SignOutItem" />
+              <MenuItem Header="{l:T 'Sign in'}" Click="OnSignIn" />
+              <MenuItem Header="{l:T 'Open in browser'}" Click="OnOpenBrowser" x:Name="BrowserItem" />
+              <MenuItem Header="{l:T 'Check sign-in'}" Click="OnCheckSessions" />
+              <MenuItem Header="{l:T 'Sign out'}" Click="OnSignOut" x:Name="SignOutItem" />
               <Separator />
-              <MenuItem Header="In Gruppe verschieben" x:Name="GroupMenu" />
+              <MenuItem Header="{l:T 'Move to group'}" x:Name="GroupMenu" />
               <Separator />
-              <MenuItem Header="Benutzername kopieren" Click="OnCopyName" x:Name="CopyNameItem" />
-              <MenuItem Header="Passwort kopieren" Click="OnCopyPassword" x:Name="CopyPasswordItem" />
-              <MenuItem Header="Bearbeiten" Click="OnEdit" InputGestureText="F2" x:Name="EditItem" />
-              <MenuItem Header="Löschen" Click="OnDelete" InputGestureText="Entf" />
+              <MenuItem Header="{l:T 'Copy username'}" Click="OnCopyName" x:Name="CopyNameItem" />
+              <MenuItem Header="{l:T 'Copy password'}" Click="OnCopyPassword" x:Name="CopyPasswordItem" />
+              <MenuItem Header="{l:T 'Edit'}" Click="OnEdit" InputGestureText="F2" x:Name="EditItem" />
+              <MenuItem Header="{l:T 'Delete'}" Click="OnDelete" InputGestureText="{l:T 'Del'}" />
             </ContextMenu>
           </ListBox.ContextMenu>
           <ListBox.ItemContainerStyle>
@@ -188,9 +189,9 @@
                   </StackPanel>
                 </Grid>
                 <TextBlock Grid.Column="3" Text="{Binding GroupName}" VerticalAlignment="Center" Foreground="{DynamicResource Ram.Muted}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
-                <TextBlock Grid.Column="4" Text="{Binding LastPlayed}" ToolTip="Zuletzt gestartet" VerticalAlignment="Center" Foreground="{DynamicResource Ram.Muted}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="4" Text="{Binding LastPlayed}" ToolTip="{l:T 'Last launched'}" VerticalAlignment="Center" Foreground="{DynamicResource Ram.Muted}" TextTrimming="CharacterEllipsis" />
                 <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center">
-                  <Button x:Name="RowButton" Style="{StaticResource Ram.IconButton}" Content="&#xE768;" Click="OnRowButton" ToolTip="Starten" AutomationProperties.Name="Starten" />
+                  <Button x:Name="RowButton" Style="{StaticResource Ram.IconButton}" Content="&#xE768;" Click="OnRowButton" ToolTip="{l:T 'Launch'}" AutomationProperties.Name="{l:T 'Launch'}" />
                 </StackPanel>
               </Grid>
               <DataTemplate.Triggers>
@@ -203,22 +204,22 @@
                 <DataTrigger Binding="{Binding Status}" Value="ClientOpen"><Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Ram.Playing}" /></DataTrigger>
                 <DataTrigger Binding="{Binding Status}" Value="InGame"><Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Ram.Playing}" /><Setter TargetName="StatusLabel" Property="Foreground" Value="{DynamicResource Ram.Playing}" /><Setter TargetName="StatusLabel" Property="FontWeight" Value="SemiBold" /></DataTrigger>
                 <DataTrigger Binding="{Binding Status}" Value="Error"><Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Ram.Danger}" /><Setter TargetName="StatusLabel" Property="Foreground" Value="{DynamicResource Ram.Danger}" /></DataTrigger>
-                <DataTrigger Binding="{Binding NeedsLogin}" Value="True"><Setter TargetName="RowButton" Property="Content" Value="&#xE8D7;" /><Setter TargetName="RowButton" Property="ToolTip" Value="Anmelden" /><Setter TargetName="RowButton" Property="AutomationProperties.Name" Value="Anmelden" /></DataTrigger>
-                <DataTrigger Binding="{Binding CanStop}" Value="True"><Setter TargetName="RowButton" Property="Content" Value="&#xE71A;" /><Setter TargetName="RowButton" Property="ToolTip" Value="Stoppen" /><Setter TargetName="RowButton" Property="AutomationProperties.Name" Value="Stoppen" /></DataTrigger>
+                <DataTrigger Binding="{Binding NeedsLogin}" Value="True"><Setter TargetName="RowButton" Property="Content" Value="&#xE8D7;" /><Setter TargetName="RowButton" Property="ToolTip" Value="{l:T 'Sign in'}" /><Setter TargetName="RowButton" Property="AutomationProperties.Name" Value="{l:T 'Sign in'}" /></DataTrigger>
+                <DataTrigger Binding="{Binding CanStop}" Value="True"><Setter TargetName="RowButton" Property="Content" Value="&#xE71A;" /><Setter TargetName="RowButton" Property="ToolTip" Value="{l:T 'Stop'}" /><Setter TargetName="RowButton" Property="AutomationProperties.Name" Value="{l:T 'Stop'}" /></DataTrigger>
               </DataTemplate.Triggers>
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
 
         <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440" Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}">
-          <TextBlock Text="Noch keine Accounts" Style="{StaticResource Ram.Title}" HorizontalAlignment="Center" />
-          <TextBlock Text="Zieh eine CSV-Datei in dieses Fenster oder füge einen Account über die Roblox-Anmeldung hinzu." Style="{StaticResource Ram.Text}" TextAlignment="Center" Margin="0,8,0,18" />
+          <TextBlock Text="{l:T 'No accounts yet'}" Style="{StaticResource Ram.Title}" HorizontalAlignment="Center" />
+          <TextBlock Text="{l:T 'Drop a CSV file into this window or add an account by signing in to Roblox.'}" Style="{StaticResource Ram.Text}" TextAlignment="Center" Margin="0,8,0,18" />
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-            <Button Content="CSV importieren" Click="OnImport" />
-            <Button Content="Account hinzufügen" Click="OnAdd" Margin="8,0,0,0" />
+            <Button Content="{l:T 'Import CSV'}" Click="OnImport" />
+            <Button Content="{l:T 'Add account'}" Click="OnAdd" Margin="8,0,0,0" />
           </StackPanel>
         </StackPanel>
-        <TextBlock Grid.Row="2" Text="Keine Treffer in dieser Ansicht." Style="{StaticResource Ram.Text}" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding NothingFound, Converter={StaticResource Visible}}" />
+        <TextBlock Grid.Row="2" Text="{l:T 'No matches in this view.'}" Style="{StaticResource Ram.Text}" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding NothingFound, Converter={StaticResource Visible}}" />
 
         <!-- Launch bar: game on the left, start on the right, always in the same place -->
         <Border Grid.Row="3" Background="{DynamicResource Ram.Raised}" BorderBrush="{DynamicResource Ram.Line}" BorderThickness="0,1,0,0" Padding="20,14">
@@ -230,8 +231,8 @@
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
             <Grid>
-              <TextBox x:Name="TargetBox" Text="{Binding TargetText, UpdateSourceTrigger=PropertyChanged}" GotKeyboardFocus="OnTargetFocus" AutomationProperties.Name="Spiel" />
-              <TextBlock Text="Spiel: Place-ID, Spiel-Link oder Privatserver-Link" Foreground="{DynamicResource Ram.Muted}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False">
+              <TextBox x:Name="TargetBox" Text="{Binding TargetText, UpdateSourceTrigger=PropertyChanged}" GotKeyboardFocus="OnTargetFocus" AutomationProperties.Name="{l:T 'Game'}" />
+              <TextBlock Text="{l:T 'Game: place ID, game link or private server link'}" Foreground="{DynamicResource Ram.Muted}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False">
                 <TextBlock.Style>
                   <Style TargetType="TextBlock">
                     <Setter Property="Visibility" Value="Collapsed" />
@@ -241,9 +242,9 @@
               </TextBlock>
             </Grid>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,16,0">
-              <Button x:Name="GamesButton" Content="Spiele" Click="OnGames" ToolTip="Favoriten, zuletzt gespielt, Suche" />
-              <Button Content="Server" Click="OnServers" Margin="6,0,0,0" ToolTip="Öffentlichen Server aussuchen" />
-              <Button Style="{StaticResource Ram.IconButton}" Content="&#xE734;" Command="{Binding AddFavoriteCommand}" ToolTip="Als Favorit speichern" AutomationProperties.Name="Als Favorit speichern" Margin="4,0,0,0" />
+              <Button x:Name="GamesButton" Content="{l:T 'Games'}" Click="OnGames" ToolTip="{l:T 'Favorites, recently played, search'}" />
+              <Button Content="Server" Click="OnServers" Margin="6,0,0,0" ToolTip="{l:T 'Choose a public server'}" />
+              <Button Style="{StaticResource Ram.IconButton}" Content="&#xE734;" Command="{Binding AddFavoriteCommand}" ToolTip="{l:T 'Save as favorite'}" AutomationProperties.Name="{l:T 'Save as favorite'}" Margin="4,0,0,0" />
             </StackPanel>
             <Button Grid.Column="2" Style="{DynamicResource AccentButtonStyle}" Content="{Binding LaunchLabel}" Command="{Binding LaunchCommand}" HorizontalAlignment="Stretch" Height="36" FontWeight="SemiBold" ToolTip="F5" />
             <TextBlock Grid.Row="1" Text="{Binding TargetHint}" Margin="0,7,0,0">
@@ -255,15 +256,15 @@
             </TextBlock>
             <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,4,0,0">
               <TextBlock Margin="0,0,16,0" Visibility="{Binding HasRunning, Converter={StaticResource Visible}}">
-                <Hyperlink Command="{Binding ArrangeWindowsCommand}" Foreground="{DynamicResource Ram.Accent}" ToolTip="Alle Roblox-Fenster nebeneinander zeigen">Fenster anordnen</Hyperlink>
+                <Hyperlink Command="{Binding ArrangeWindowsCommand}" Foreground="{DynamicResource Ram.Accent}" ToolTip="{l:T 'Show all Roblox windows side by side'}"><Run Text="{l:T 'Arrange windows'}" /></Hyperlink>
               </TextBlock>
-              <TextBlock Margin="0,0,16,0"><Hyperlink Click="OnJoinPlayer" Foreground="{DynamicResource Ram.Accent}" ToolTip="In den Server eines Spielers starten">Spieler beitreten</Hyperlink></TextBlock>
-              <TextBlock x:Name="ProfilesLink"><Hyperlink Click="OnProfiles" Foreground="{DynamicResource Ram.Accent}" ToolTip="Gespeicherte Accounts mit Spiel starten">Profile</Hyperlink></TextBlock>
+              <TextBlock Margin="0,0,16,0"><Hyperlink Click="OnJoinPlayer" Foreground="{DynamicResource Ram.Accent}" ToolTip="{l:T 'Launch into a player’s server'}"><Run Text="{l:T 'Join player'}" /></Hyperlink></TextBlock>
+              <TextBlock x:Name="ProfilesLink"><Hyperlink Click="OnProfiles" Foreground="{DynamicResource Ram.Accent}" ToolTip="{l:T 'Launch saved accounts with their game'}"><Run Text="{l:T 'Profiles'}" /></Hyperlink></TextBlock>
             </StackPanel>
-            <CheckBox Grid.Row="2" IsChecked="{Binding AutoRejoin}" Margin="0,4,0,0" Content="Auto-Rejoin für alle Accounts" ToolTip="Verbindet 3 Sekunden nach einem Verbindungsabbruch neu" />
+            <CheckBox Grid.Row="2" IsChecked="{Binding AutoRejoin}" Margin="0,4,0,0" Content="{l:T 'Auto-rejoin for all accounts'}" ToolTip="{l:T 'Reconnects 3 seconds after a connection loss'}" />
             <DockPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,7,0,0" HorizontalAlignment="Right">
               <TextBlock DockPanel.Dock="Right" Margin="12,0,0,0" Visibility="{Binding HasQueue, Converter={StaticResource Visible}}">
-                <Hyperlink Command="{Binding CancelQueueCommand}" Foreground="{DynamicResource Ram.Accent}">Warteschlange leeren</Hyperlink>
+                <Hyperlink Command="{Binding CancelQueueCommand}" Foreground="{DynamicResource Ram.Accent}"><Run Text="{l:T 'Clear queue'}" /></Hyperlink>
               </TextBlock>
               <TextBlock Text="{Binding SelectionText}" Style="{StaticResource Ram.Note}" TextWrapping="NoWrap" />
             </DockPanel>
@@ -272,7 +273,7 @@
 
         <!-- Drop target for CSV files -->
         <Border x:Name="DropHint" Grid.RowSpan="4" Background="{DynamicResource Ram.Surface}" BorderBrush="{DynamicResource Ram.Accent}" BorderThickness="3" CornerRadius="8" Margin="12" Opacity="0.96" Visibility="Collapsed" IsHitTestVisible="False">
-          <TextBlock Text="CSV-Datei hier loslassen" Style="{StaticResource Ram.Title}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <TextBlock Text="{l:T 'Drop the CSV file here'}" Style="{StaticResource Ram.Title}" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
       </Grid>
     </Border>

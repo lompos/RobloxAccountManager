@@ -214,7 +214,7 @@ public sealed class CsvImporterTests
 
         var document = await _importer.ReadAsync(path);
 
-        Assert.Equal("Zeile hat mehr Spalten als die Kopfzeile. Vermutlich fehlt ein Anführungszeichen.", document.Rows[0].Error);
+        Assert.Equal("The row has more columns than the header. A quotation mark is probably missing.", document.Rows[0].Error);
     }
 
     [Fact]
@@ -297,7 +297,7 @@ public sealed class CsvImporterTests
         }
         else
         {
-            Assert.Equal("Benutzername fehlt.", preview.Rows[0].Message);
+            Assert.Equal("The username is missing.", preview.Rows[0].Message);
         }
     }
 
@@ -314,7 +314,7 @@ public sealed class CsvImporterTests
         var preview = _importer.BuildPreview(document, _importer.DetectKnownFormat(document)!, []);
 
         Assert.Equal(ImportRowState.New, preview.Rows[0].State);
-        Assert.Equal("Passwort sieht aus, als hätte Excel es gerundet (z. B. 1,23E+15). Bitte im Original prüfen.", preview.Rows[0].Message);
+        Assert.Equal("The password looks as if Excel rounded it (e.g. 1.23E+15). Please check the original.", preview.Rows[0].Message);
         Assert.Equal(password, preview.Rows[0].Secrets.Password);
     }
 
@@ -374,7 +374,7 @@ public sealed class CsvImporterTests
     public async Task SuggestMappingHandlesGermanAndEnglishNamesWithoutPasswordCollision()
     {
         using var temp = new TempDirectory();
-        var headers = new[] { "Benutzername", "Passwort", "E-Mail", "Email Passwort", "Notiz", "Land", "Vorname", "Nachname" };
+        var headers = new[] { "Username", "Password", "Email", "Email Passwort", "Note", "Country", "First name", "Last name" };
         var path = temp.WriteText("foreign.csv", string.Join(';', headers) + "\nuser;pw;mail@example.test;secret;note;DE;Jane;Doe");
         var document = await _importer.ReadAsync(path);
 
@@ -420,7 +420,7 @@ public sealed class CsvImporterTests
         await AssertRamException(missing);
         await AssertRamException(nul);
         var xlsxError = await AssertRamException(xlsx);
-        Assert.Contains("Bitte in Excel als CSV speichern", xlsxError.Hint);
+        Assert.Contains("CSV UTF-8", xlsxError.Hint);
     }
 
     [Fact]
@@ -519,7 +519,7 @@ public sealed class CsvImporterTests
         var error = Assert.Throws<RamException>(() => _importer.BuildPreview(
             document, [ImportField.Ignore, ImportField.Ignore], []));
         Assert.Equal(ErrorCode.Unknown, error.Code);
-        Assert.Equal("Es ist keine Spalte für den Benutzernamen zugeordnet.", error.Message);
+        Assert.Equal("No column is assigned to the username.", error.Message);
     }
 
     [Fact]

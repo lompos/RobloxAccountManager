@@ -1,0 +1,16 @@
+# Status, December 30, 2026
+
+Current version: 1.0.1. Build the installer with `build/release.ps1`. Guide: `docs/guide.html`.
+
+## Tested with real accounts
+- Version 1.0.0: signing in and launching games. Launches after the first one often showed "The Roblox client did not start" although the game was running.
+
+## Tested with invented data only
+- The fix for that error in 1.0.1.
+- Automated tests, plus using the app itself: a list of 500 accounts, import, groups, profiles, player search, master password, backup, both languages.
+- Arranging up to 12 test windows.
+- Installing, updating while the app is running, uninstalling.
+
+## Open
+- Launching several real accounts with 1.0.1.
+- Auto-rejoin after a real connection loss. So far it is only tested with recreated log lines.

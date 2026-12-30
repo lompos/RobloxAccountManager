@@ -51,7 +51,8 @@ public static class GuardHost
                     names.Refresh();
                     IReadOnlyList<RobloxProcess> clients =
                         options.Processes.List() ?? Array.Empty<RobloxProcess>();
-                    bool hasNonTrayClient = clients.Any(client => !client.IsTrayClient);
+                    // A tray client that took over a launch has a window and is a normal game.
+                    bool hasNonTrayClient = clients.Any(client => !client.IsTrayClient || client.HasVisibleWindow);
                     storage.Refresh(hasNonTrayClient && options.ProtectSharedStorage);
 
                     // Probe also treats an inspection error as "present". If the

@@ -18,7 +18,7 @@ public sealed class LaunchServiceTests
 
         await WaitForAsync(() => changes.Any(c => c.AccountId == harness.Account.Id && c.Status == AccountStatus.Error));
         Assert.Empty(harness.Processes.StartUris);
-        Assert.Contains(changes, c => c.Hint?.Contains("Roblox schließen und fortfahren", StringComparison.Ordinal) == true);
+        Assert.Contains(changes, c => c.Hint?.Contains("Close Roblox and continue", StringComparison.Ordinal) == true);
 
         harness.Guard.State = GuardState.Active;
         harness.Service.Enqueue([harness.Account.Id], null);

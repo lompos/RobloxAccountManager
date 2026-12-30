@@ -105,12 +105,12 @@ public sealed class LaunchUriBuilder(RobloxConfig config) : ILaunchUriBuilder
         if (ticket.Any(c => char.IsWhiteSpace(c) || char.IsControl(c) || c is '"' or '\'' or '+' or '#' or '%' or '{' or '}' or '\\'))
             throw new RamException(
                 ErrorCode.RobloxChanged,
-                "Das Roblox-Ticket enthält unerlaubte Zeichen.",
-                "Roblox hat vermutlich etwas geändert. Versuche es später erneut oder installiere eine neuere Version der App.");
+                L.T("The Roblox ticket contains invalid characters."),
+                L.T("Roblox has probably changed something. Try again later or install a newer version of the app."));
     }
 
     private static RamException InvalidTarget() => new(
         ErrorCode.InvalidTarget,
-        "Das Startziel ist unvollständig oder ungültig.",
-        "Wähle ein Spiel oder füge einen gültigen Roblox-Link ein.");
+        L.T("The launch target is incomplete or invalid."),
+        L.T("Choose a game or paste a valid Roblox link."));
 }

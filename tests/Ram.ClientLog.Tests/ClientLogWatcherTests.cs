@@ -29,7 +29,15 @@ public sealed class ClientLogWatcherTests : IDisposable
         _watcher = new ClientLogWatcher(new RobloxConfig(), _root, f => _owners.TryGetValue(f, out var pid) ? [4711, pid] : [], TimeProvider.System);
     }
 
-    public void Dispose() => Directory.Delete(_root, true);
+    public void Dispose()
+    {
+        // Windows may release the file of a process that was just ended a moment later.
+        for (var attempt = 0; ; attempt++)
+        {
+            try { Directory.Delete(_root, true); return; }
+            catch (IOException) when (attempt < 50) { Thread.Sleep(100); }
+        }
+    }
 
     private static RobloxProcess Client(int pid) => new(pid, DateTimeOffset.UtcNow, true, false, null, null);
 

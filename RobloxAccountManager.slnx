@@ -11,6 +11,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Ram.ClientLog.Tests/Ram.ClientLog.Tests.csproj" />
+    <Project Path="tests/Ram.Core.Tests/Ram.Core.Tests.csproj" />
     <Project Path="tests/Ram.Guard.Tests/Ram.Guard.Tests.csproj" />
     <Project Path="tests/Ram.Import.Tests/Ram.Import.Tests.csproj" />
     <Project Path="tests/Ram.Launching.Tests/Ram.Launching.Tests.csproj" />

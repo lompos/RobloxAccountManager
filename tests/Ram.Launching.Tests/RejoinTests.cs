@@ -19,7 +19,7 @@ public sealed class RejoinTests
 
         harness.Logs.Enqueue(new ClientEvent(oldPid, ClientSignal.Disconnected));
         await harness.AdvanceUntilAsync(() => harness.LastStatus(account.Id) == AccountStatus.Queued, TimeSpan.FromSeconds(2));
-        Assert.Equal("Verbindung getrennt. Verbindet in 3 Sekunden neu.", harness.LastChange(account.Id)?.Message);
+        Assert.Equal("Disconnected. Reconnecting in 3 seconds.", harness.LastChange(account.Id)?.Message);
 
         await harness.AdvanceUntilAsync(() => harness.Processes.StartCount == 2, TimeSpan.FromSeconds(5));
         var startedAt = DateTimeOffset.FromUnixTimeMilliseconds(harness.UriBuilder.Calls[^1].LaunchTimeMs);
@@ -78,7 +78,7 @@ public sealed class RejoinTests
 
         harness.Logs.Enqueue(new ClientEvent(pid, ClientSignal.Disconnected, ReasonCode: 273));
         await harness.AdvanceUntilAsync(() => harness.LastStatus(account.Id) == AccountStatus.Error, TimeSpan.FromSeconds(2));
-        Assert.Equal("Dieser Account wurde auf einem anderen Gerät oder in einem anderen Fenster geöffnet.", harness.LastChange(account.Id)?.Message);
+        Assert.Equal("This account was opened on another device or in another window.", harness.LastChange(account.Id)?.Message);
         await harness.AdvanceFake(TimeSpan.FromSeconds(20));
         Assert.Equal(1, harness.Processes.StartCount);
     }
@@ -122,7 +122,7 @@ public sealed class RejoinTests
         await JoinAsync(harness, pid, 42);
         harness.Source.Settings.AutoRejoin = false;
         harness.Logs.Enqueue(new ClientEvent(pid, ClientSignal.Disconnected));
-        await harness.AdvanceUntilAsync(() => harness.LastChange(account.Id)?.Message == "Verbindung getrennt.", TimeSpan.FromSeconds(2));
+        await harness.AdvanceUntilAsync(() => harness.LastChange(account.Id)?.Message == "Disconnected.", TimeSpan.FromSeconds(2));
         Assert.Empty(harness.Processes.Closed);
         await harness.AdvanceFake(TimeSpan.FromSeconds(10));
         Assert.Equal(1, harness.Processes.StartCount);
@@ -148,7 +148,7 @@ public sealed class RejoinTests
         harness.Processes.Started = _ =>
         {
             if (harness.Processes.StartCount > 1)
-                throw new RamException(ErrorCode.ClientDidNotStart, "Start fehlgeschlagen.", "Erneut versuchen.");
+                throw new RamException(ErrorCode.ClientDidNotStart, "Launch failed.", "Try again.");
         };
         harness.Logs.Enqueue(new ClientEvent(pid, ClientSignal.Disconnected));
 
@@ -161,7 +161,7 @@ public sealed class RejoinTests
             Assert.Equal(expectedStarts, harness.Processes.StartCount);
         }
         await LaunchServiceTests.WaitForAsync(() => harness.LastStatus(account.Id) == AccountStatus.Error);
-        Assert.StartsWith("Auto-Rejoin gestoppt:", harness.LastChange(account.Id)?.Message);
+        Assert.StartsWith("Auto-rejoin stopped:", harness.LastChange(account.Id)?.Message);
         var startTimes = harness.UriBuilder.Calls.Select(call => call.LaunchTimeMs).ToArray();
         for (var i = 1; i < expectedDelays.Length; i++)
         {
@@ -189,7 +189,7 @@ public sealed class RejoinTests
         await JoinAsync(harness, secondPid, 42);
         await harness.AdvanceFake(TimeSpan.FromMinutes(2));
         harness.Logs.Enqueue(new ClientEvent(secondPid, ClientSignal.Disconnected));
-        await harness.AdvanceUntilAsync(() => harness.LastChange(account.Id)?.Message == "Verbindung getrennt. Verbindet in 3 Sekunden neu.", TimeSpan.FromSeconds(2));
+        await harness.AdvanceUntilAsync(() => harness.LastChange(account.Id)?.Message == "Disconnected. Reconnecting in 3 seconds.", TimeSpan.FromSeconds(2));
         await harness.AdvanceUntilAsync(() => harness.Processes.StartCount == 3, TimeSpan.FromSeconds(5));
     }
 

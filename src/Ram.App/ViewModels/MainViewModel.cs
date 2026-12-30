@@ -33,6 +33,7 @@ public sealed partial class MainViewModel : ObservableObject
         _refreshTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(150) };
         _refreshTimer.Tick += (_, _) => { _refreshTimer.Stop(); RefreshNow(); };
         services.Accounts.Changed += id => _dispatcher.BeginInvoke(() => OnAccountChanged(id));
+        L.Changed += OnLanguageChanged;
         services.Launcher.StateChanged += change => _dispatcher.BeginInvoke(() => OnStateChanged(change));
         ApplySort();
     }
@@ -43,13 +44,15 @@ public sealed partial class MainViewModel : ObservableObject
     public IReadOnlyList<LaunchProfile> Profiles => _profiles;
     public AppServices Services => _services;
 
-    public IReadOnlyList<SortOption> SortOptions { get; } =
+    public IReadOnlyList<SortOption> SortOptions { get; private set; } = CreateSortOptions();
+
+    private static IReadOnlyList<SortOption> CreateSortOptions() =>
     [
-        new("Eigene Reihenfolge", (a, b) => a.Account.SortOrder.CompareTo(b.Account.SortOrder)),
+        new(L.T("Custom order"), (a, b) => a.Account.SortOrder.CompareTo(b.Account.SortOrder)),
         new("Name", (a, b) => string.Compare(a.Title, b.Title, StringComparison.CurrentCultureIgnoreCase)),
-        new("Zuletzt gestartet", (a, b) => Nullable.Compare(b.Account.LastLaunchedAt, a.Account.LastLaunchedAt)),
+        new(L.T("Last launched"), (a, b) => Nullable.Compare(b.Account.LastLaunchedAt, a.Account.LastLaunchedAt)),
         new("Status", (a, b) => StatusRank(a.Status).CompareTo(StatusRank(b.Status))),
-        new("Gruppe", (a, b) => string.Compare(a.GroupName, b.GroupName, StringComparison.CurrentCultureIgnoreCase)),
+        new(L.T("Group"), (a, b) => string.Compare(a.GroupName, b.GroupName, StringComparison.CurrentCultureIgnoreCase)),
     ];
 
     [ObservableProperty] public partial string Search { get; set; } = "";
@@ -64,12 +67,12 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] public partial bool ShowCloseRoblox { get; set; }
     [ObservableProperty] public partial bool IsEmpty { get; set; }
     [ObservableProperty] public partial bool NothingFound { get; set; }
-    [ObservableProperty] public partial string LaunchLabel { get; set; } = "Starten";
+    [ObservableProperty] public partial string LaunchLabel { get; set; } = L.T("Launch");
     [ObservableProperty] public partial string SelectionText { get; set; } = "";
     [ObservableProperty] public partial bool HasQueue { get; set; }
     [ObservableProperty] public partial bool HasRunning { get; set; }
 
-    private const string HomeHint = "Ohne Angabe startet das Standardspiel des Accounts oder die Roblox-Startseite.";
+    private static string HomeHint => L.T("Leave empty to launch the account’s default game or the Roblox home page.");
 
     public IReadOnlyList<AccountRow> Selection
     {
@@ -106,10 +109,24 @@ public sealed partial class MainViewModel : ObservableObject
     private void ShowGuardState(GuardState state)
     {
         if (state == GuardState.BlockedByOpenClient)
-            ShowNotice("Roblox läuft bereits und verhindert parallele Starts.", "Schließe das offene Roblox, dann funktioniert der Mehrfachstart dauerhaft.", closeRoblox: true);
+            ShowNotice(L.T("Roblox is already running and blocks launching several accounts."), L.T("Close the open Roblox. Launching several accounts will then keep working."), closeRoblox: true);
         else if (state != GuardState.Active)
-            ShowNotice("Der Wächter für den Mehrfachstart läuft nicht.", "Starte die App neu. Hilft das nicht, prüfe, ob ein Virenscanner das Programm blockiert.");
+            ShowNotice(L.T("The guard for launching several accounts is not running."), L.T("Restart the app. If that does not help, check whether antivirus software is blocking it."));
         else if (ShowCloseRoblox) DismissNotice();
+    }
+
+/// <summary>Texts in XAML update by themselves; this renews everything that was built in code.</summary>
+    private void OnLanguageChanged()
+    {
+        var sort = Math.Max(0, SortOptions.ToList().IndexOf(SelectedSort));
+        SortOptions = CreateSortOptions();
+        OnPropertyChanged(nameof(SortOptions));
+        SelectedSort = SortOptions[sort];
+        RebuildFilters();
+        TargetHint = TargetInvalid ? InvalidTargetHint : Target is null ? HomeHint : Describe(Target);
+        foreach (var row in _rowList) row.Update(row.Account, row.GroupName);
+        DismissNotice();
+        RefreshNow();
     }
 
     // ------------------------------------------------------------ list
@@ -183,12 +200,12 @@ public sealed partial class MainViewModel : ObservableObject
     private void UpdateSelectionTexts()
     {
         var count = _selection.Count;
-        LaunchLabel = count > 1 ? $"{count} starten" : "Starten";
+        LaunchLabel = count > 1 ? L.F($"Launch {count}") : L.T("Launch");
         SelectionText = count switch
         {
-            0 => $"{View?.Count ?? 0} Accounts",
-            1 => $"{_selection[0].Title} ausgewählt",
-            _ => $"{count} Accounts ausgewählt",
+            0 => L.F($"{View?.Count ?? 0} accounts"),
+            1 => L.F($"{_selection[0].Title} selected"),
+            _ => L.F($"{count} accounts selected"),
         };
     }
 
@@ -198,7 +215,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void ApplySort()
     {
-        if (View is null) return;
+        // Empty for a moment while the list box gets its translated options.
+        if (View is null || SelectedSort is null) return;
         var compare = SelectedSort.Compare;
         View.CustomSort = Comparer<object>.Create((x, y) =>
         {
@@ -246,11 +264,11 @@ public sealed partial class MainViewModel : ObservableObject
     {
         var selected = SelectedFilter;
         Filters.Clear();
-        Filters.Add(new FilterItem(FilterKind.All, "Alle Accounts", "\uE716"));
-        Filters.Add(new FilterItem(FilterKind.Playing, "Läuft gerade", "\uE768"));
-        Filters.Add(new FilterItem(FilterKind.SignedIn, "Angemeldet", "\uE73E"));
-        Filters.Add(new FilterItem(FilterKind.NeedsLogin, "Anmeldung nötig", "\uE785"));
-        Filters.Add(new FilterItem(FilterKind.Error, "Fehler", "\uE783"));
+        Filters.Add(new FilterItem(FilterKind.All, L.T("All accounts"), "\uE716"));
+        Filters.Add(new FilterItem(FilterKind.Playing, L.T("Running"), "\uE768"));
+        Filters.Add(new FilterItem(FilterKind.SignedIn, L.T("Signed in"), "\uE73E"));
+        Filters.Add(new FilterItem(FilterKind.NeedsLogin, L.T("Needs sign-in"), "\uE785"));
+        Filters.Add(new FilterItem(FilterKind.Error, L.T("Error"), "\uE783"));
         foreach (var g in _groups.OrderBy(g => g.SortOrder).ThenBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase))
             Filters.Add(new FilterItem(FilterKind.Group, g.Name, "\uE8B7", g));
         SelectedFilter = Filters.FirstOrDefault(f => f.Kind == selected?.Kind && f.Group?.Id == selected.Group?.Id) ?? Filters[0];
@@ -303,8 +321,7 @@ public sealed partial class MainViewModel : ObservableObject
         var parts = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         Target = parts.Length == 2 ? _services.Targets.Parse(parts[0], parts[1]) : _services.Targets.Parse(text);
         TargetInvalid = text.Length > 0 && Target is null;
-        TargetHint = TargetInvalid ? "Nicht erkannt. Möglich sind Place-ID, Spiel-Link, Privatserver-Link oder „Place-ID Server-ID“."
-            : Target is null ? HomeHint : Describe(Target);
+        TargetHint = TargetInvalid ? InvalidTargetHint : Target is null ? HomeHint : Describe(Target);
     }
 
     public void SetTarget(LaunchTarget? target, string name)
@@ -317,12 +334,14 @@ public sealed partial class MainViewModel : ObservableObject
         _settingTarget = false;
     }
 
+    private static string InvalidTargetHint => L.T("Not recognized. Use a place ID, game link, private server link or “place ID server ID”.");
+
     private static string Describe(LaunchTarget t) => t.Kind switch
     {
-        LaunchTargetKind.Place => "Beliebiger öffentlicher Server",
-        LaunchTargetKind.Server => "Ein bestimmter Server",
-        LaunchTargetKind.PrivateServer => "Privatserver",
-        _ => "Startet im Server dieses Spielers. Er muss gerade spielen und das Beitreten erlauben.",
+        LaunchTargetKind.Place => L.T("Any public server"),
+        LaunchTargetKind.Server => L.T("A specific server"),
+        LaunchTargetKind.PrivateServer => L.T("Private server"),
+        _ => L.T("Joins this player’s server. The player must be in a game and allow joining."),
     };
 
     [RelayCommand]
@@ -344,24 +363,24 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (rows.Count == 0)
         {
-            ShowNotice("Kein Account ausgewählt.", "Klicke einen Account an, mehrere mit gedrückter Strg-Taste.");
+            ShowNotice(L.T("No account selected."), L.T("Click an account. Hold Ctrl to select several."));
             return;
         }
         if (TargetInvalid)
         {
-            ShowNotice("Das Spiel wurde nicht erkannt.", TargetHint);
+            ShowNotice(L.T("The game was not recognized."), TargetHint);
             return;
         }
         var ready = rows.Where(r => r.Account is { HasSession: true, SessionExpired: false }).ToList();
         if (ready.Count < rows.Count)
-            ShowNotice(rows.Count == 1 ? $"{rows[0].Title} ist nicht angemeldet." : $"{rows.Count - ready.Count} Accounts sind nicht angemeldet und werden ausgelassen.",
-                "Klicke in der Zeile auf den Schlüssel, um dich anzumelden. Für mehrere: auswählen, Rechtsklick, Anmelden.");
+            ShowNotice(rows.Count == 1 ? L.F($"{rows[0].Title} is not signed in.") : L.F($"{rows.Count - ready.Count} accounts are not signed in and will be skipped."),
+                L.T("Click the key in the account’s row to sign in. For several accounts: select them, right-click, Sign in."));
         if (ready.Count == 0) return;
         var open = ready.Where(r => r.CanStop).ToList();
         ready = [.. ready.Except(open)];
         if (open.Count > 0)
-            ShowNotice(open.Count == 1 ? $"{open[0].Title} läuft bereits oder startet gerade." : $"{open.Count} Accounts laufen bereits oder starten gerade.",
-                "Klicke zuerst auf Stoppen, wenn du das Spiel wechseln möchtest.");
+            ShowNotice(open.Count == 1 ? L.F($"{open[0].Title} is already running or starting.") : L.F($"{open.Count} accounts are already running or starting."),
+                L.T("Click Stop first if you want to switch games."));
         if (ready.Count == 0) return;
         _services.Launcher.Enqueue([.. ready.Select(r => r.Id)], target);
         if (target is not null) _ = GuardedAsync(() => _services.Games.RememberAsync(target, played: true));
@@ -373,7 +392,7 @@ public sealed partial class MainViewModel : ObservableObject
         var profile = new LaunchProfile { Name = name, AccountIds = [.. Selection.Select(r => r.Id)], Target = Target is { } t ? t with { DisplayName = TargetText.Trim() } : null };
         _profiles = [.. _profiles.Where(p => !p.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase)).Append(profile).OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)];
         await _services.Store.SaveDocumentAsync(DocumentKeys.Profiles, _profiles);
-        ShowNotice($"Profil „{name}“ gespeichert.", "Über „Profile“ startest du es mit zwei Klicks.");
+        ShowNotice(L.F($"Profile “{name}” saved."), L.T("Launch it with two clicks through “Profiles”."));
     });
 
     public Task DeleteProfileAsync(LaunchProfile profile) => GuardedAsync(async () =>
@@ -387,7 +406,7 @@ public sealed partial class MainViewModel : ObservableObject
         var rows = profile.AccountIds.Where(_rows.ContainsKey).Select(id => _rows[id]).ToList();
         if (rows.Count == 0)
         {
-            ShowNotice($"Im Profil „{profile.Name}“ ist kein Account mehr.", "Lösche das Profil und speichere es mit neuen Accounts.");
+            ShowNotice(L.F($"The profile “{profile.Name}” has no accounts left."), L.T("Delete the profile and save it again with other accounts."));
             return;
         }
         SetTarget(profile.Target, profile.Target?.DisplayName ?? "");
@@ -399,10 +418,10 @@ public sealed partial class MainViewModel : ObservableObject
         var user = await Task.Run(() => _services.Api.FindUserAsync(username));
         if (user is null)
         {
-            ShowNotice($"Der Spieler „{username}“ wurde nicht gefunden.", "Gib den Benutzernamen ein, nicht den Anzeigenamen.");
+            ShowNotice(L.F($"The player “{username}” was not found."), L.T("Enter the username, not the display name."));
             return;
         }
-        var name = $"Spieler {user.Name}";
+        var name = L.F($"Player {user.Name}");
         SetTarget(new LaunchTarget { Kind = LaunchTargetKind.FollowUser, FollowUserId = user.Id, DisplayName = name }, name);
     });
 
@@ -413,7 +432,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         var clients = _services.Launcher.RunningClients.Values.ToList();
         var area = System.Windows.Forms.Screen.FromPoint(System.Windows.Forms.Cursor.Position).WorkingArea;
-        if (await Task.Run(() => WindowArranger.Arrange(clients, area)) == 0) ShowNotice("Gerade ist kein Roblox-Fenster offen.");
+        if (await Task.Run(() => WindowArranger.Arrange(clients, area)) == 0) ShowNotice(L.T("No Roblox window is open right now."));
     });
 
     [RelayCommand]
@@ -473,7 +492,7 @@ public sealed partial class MainViewModel : ObservableObject
             }
             catch (RamException) { failed++; }
         }
-        ShowNotice($"Prüfung fertig: {ok} angemeldet, {expired} abgelaufen{(failed > 0 ? $", {failed} nicht prüfbar" : "")}.");
+        ShowNotice(L.F($"Check finished: {ok} signed in, {expired} expired, {failed} could not be checked."));
     }
 
     [RelayCommand]
@@ -508,7 +527,7 @@ public sealed partial class MainViewModel : ObservableObject
         catch (Exception e)
         {
             AppLog.Error("action", e);
-            ShowNotice("Das hat nicht geklappt.", "Versuche es noch einmal. Bleibt der Fehler, hilft ein Neustart der App.");
+            ShowNotice(L.T("That did not work."), L.T("Try again. If the error stays, restart the app."));
         }
     }
 

@@ -67,7 +67,7 @@ public sealed class ReviewTests : IDisposable
         File.WriteAllText(Backups, "a file where the folder should be");
         await using var again = await OpenAsync();
         Assert.Single(await again.LoadAccountsAsync());
-        Assert.Contains("Sicherung", again.RecoveryNotice);
+        Assert.Contains("backup", again.RecoveryNotice);
     }
 
     [Fact]

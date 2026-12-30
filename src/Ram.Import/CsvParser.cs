@@ -7,10 +7,10 @@ namespace Ram.Import;
 /// <summary>RFC 4180 reader with recovery for an unclosed quoted field.</summary>
 internal static class CsvParser
 {
-    internal const string TooManyCellsMessage =
-        "Zeile hat mehr Spalten als die Kopfzeile. Vermutlich fehlt ein Anführungszeichen.";
+    internal static string TooManyCellsMessage =>
+        L.T("The row has more columns than the header. A quotation mark is probably missing.");
 
-    private const string UnclosedQuoteMessage = "Das Anführungszeichen wurde nicht geschlossen.";
+    private static string UnclosedQuoteMessage => L.T("The quotation mark was not closed.");
 
     public static CsvDocument Parse(string text, char delimiter, CancellationToken ct)
     {
@@ -23,7 +23,7 @@ internal static class CsvParser
         var header = rawRows[0];
         if (header.Error is not null)
         {
-            throw new CsvParseException("Die Kopfzeile enthält ein nicht geschlossenes Anführungszeichen.");
+            throw new CsvParseException("The header row contains an unclosed quotation mark.");
         }
 
         var rows = new List<CsvRow>(rawRows.Count - 1);

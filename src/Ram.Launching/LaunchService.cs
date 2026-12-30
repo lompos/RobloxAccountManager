@@ -8,6 +8,7 @@ public sealed partial class LaunchService : ILaunchService
     private static readonly TimeSpan ProcessPollInterval = TimeSpan.FromMilliseconds(500);
     private static readonly TimeSpan StartupTimeout = TimeSpan.FromSeconds(120);
     private static readonly TimeSpan ProcessGracePeriod = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan TrayTakeoverPeriod = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan VisibleWindowRequired = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan VerificationPause = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan NetworkRetryDelay = TimeSpan.FromSeconds(5);
@@ -15,20 +16,20 @@ public sealed partial class LaunchService : ILaunchService
     private static readonly TimeSpan MaximumRateLimitDelay = TimeSpan.FromSeconds(300);
     private static readonly TimeSpan SecurityMessageAfter = TimeSpan.FromSeconds(90);
     private static readonly TimeSpan RejoinResetAfterInGame = TimeSpan.FromMinutes(2);
-    private const string DisconnectedMessage = "Verbindung getrennt.";
-    private const string NoRejoinReasonMessage = "Dieser Account wurde auf einem anderen Gerät oder in einem anderen Fenster geöffnet.";
-    private const string NoRejoinReasonHint = "Beende die andere Sitzung und starte den Account erneut.";
-    private const string SecurityMessage = "Noch nicht im Spiel. Sieh im Roblox-Fenster nach, vielleicht wartet dort eine Sicherheitsabfrage.";
-    private const string UnexpectedMessage = "Ein unerwarteter Fehler ist beim Starten des Clients aufgetreten.";
-    private const string UnexpectedHint = "Versuche es erneut oder starte die App neu.";
-    private const string ClientDidNotStartMessage = "Der Roblox-Client ist nicht gestartet oder sein Fenster ist nicht erschienen.";
-    private const string ClientDidNotStartHint = "Versuche es noch einmal. Hilft das nicht, öffne Roblox einmal über die Webseite, damit es sich aktualisieren kann.";
-    private const string GuardMessage = "Ein außerhalb der App geöffnetes Roblox-Fenster blockiert parallele Starts.";
-    private const string GuardHint = "Schließe das Fenster selbst oder klicke oben auf „Roblox schließen und fortfahren“. Starte danach erneut.";
-    private const string GuardMissingMessage = "Der Wächter für den Mehrfachstart läuft nicht.";
-    private const string GuardMissingHint = "Starte die App neu. Hilft das nicht, prüfe, ob ein Virenscanner das Programm blockiert.";
-    private const string RejoinStoppedMessage = "Auto-Rejoin gestoppt: Es gab zu viele Fehlversuche in Folge.";
-    private const string RejoinStoppedHint = "Prüfe deine Internetverbindung und starte den Account dann selbst.";
+    private static string DisconnectedMessage => L.T("Disconnected.");
+    private static string NoRejoinReasonMessage => L.T("This account was opened on another device or in another window.");
+    private static string NoRejoinReasonHint => L.T("End the other session and launch the account again.");
+    private static string SecurityMessage => L.T("Not in a game yet. Look at the Roblox window, a security check may be waiting there.");
+    private static string UnexpectedMessage => L.T("An unexpected error occurred while starting the client.");
+    private static string UnexpectedHint => L.T("Try again or restart the app.");
+    private static string ClientDidNotStartMessage => L.T("The Roblox client did not start or its window did not appear.");
+    private static string ClientDidNotStartHint => L.T("Try again. If that does not help, open Roblox once from the website so it can update.");
+    private static string GuardMessage => L.T("A Roblox window opened outside the app blocks launching several accounts.");
+    private static string GuardHint => L.T("Close the window yourself or click “Close Roblox and continue” at the top. Then launch again.");
+    private static string GuardMissingMessage => L.T("The guard for launching several accounts is not running.");
+    private static string GuardMissingHint => L.T("Restart the app. If that does not help, check whether antivirus software is blocking it.");
+    private static string RejoinStoppedMessage => L.T("Auto-rejoin stopped: too many failed attempts in a row.");
+    private static string RejoinStoppedHint => L.T("Check your internet connection and then launch the account yourself.");
 
     private readonly ILaunchAccountSource _source;
     private readonly IRobloxApi _api;
@@ -539,6 +540,8 @@ public sealed partial class LaunchService : ILaunchService
 
         await WaitForLaunchPauseAsync(launchToken).ConfigureAwait(false);
         ThrowIfStale(state, item, launchToken);
+        await CloseIdleTrayClientsAsync(launchToken).ConfigureAwait(false);
+        ThrowIfStale(state, item, launchToken);
 
         // No await is allowed between the one-time ticket and Start. The process
         // snapshot is synchronous and is still taken before the client starts.
@@ -559,6 +562,18 @@ public sealed partial class LaunchService : ILaunchService
         await WaitForClientAsync(state, item, launchTime, beforeStart, _lifetime.Token).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// When its window closes, Roblox starts itself again without a window. That client would take over the
+    /// next launch, so there would be no process of our own. It is idle, and Roblox needs it for nothing else.
+    /// </summary>
+    private async Task CloseIdleTrayClientsAsync(CancellationToken ct)
+    {
+        var assigned = AssignedProcesses(Guid.Empty);
+        var idle = _processes.List().Where(process =>
+            process.IsTrayClient && !process.HasVisibleWindow && !assigned.Pids.Contains(process.Pid)).ToArray();
+        await Task.WhenAll(idle.Select(CloseSafelyAsync)).WaitAsync(ct).ConfigureAwait(false);
+    }
+
     private async Task WaitForClientAsync(
         ClientState state,
         WorkItem item,
@@ -569,6 +584,7 @@ public sealed partial class LaunchService : ILaunchService
         var startedAt = _time.GetUtcNow();
         var deadline = startedAt + StartupTimeout;
         var beforeKeys = beforeStart.Select(ProcessKey).ToHashSet();
+        var visibleBefore = beforeStart.Where(process => process.HasVisibleWindow).Select(ProcessKey).ToHashSet();
         var assigned = AssignedProcesses(state.Id);
         RobloxProcess? current = null;
         var hadMatch = false;
@@ -606,16 +622,26 @@ public sealed partial class LaunchService : ILaunchService
             {
                 visibleSince = null;
                 missingSince ??= now;
-                if (now - missingSince > ProcessGracePeriod) break;
+                // A tray client may still be opening the window for this launch, so give it more time.
+                var trayWaiting = list.Any(process =>
+                    process.IsTrayClient && !process.HasVisibleWindow && !assigned.Pids.Contains(process.Pid));
+                if (now - missingSince > (trayWaiting ? TrayTakeoverPeriod : ProcessGracePeriod)) break;
             }
 
-            if (current is null && !hadMatch)
+            if (current is null || missingSince is not null)
             {
-                var candidates = list.Where(process =>
+                var candidates = hadMatch ? [] : list.Where(process =>
                     process.LaunchTimeMs is null && !process.IsTrayClient &&
                     !beforeKeys.Contains(ProcessKey(process)) &&
                     !assigned.Contains(ProcessKey(process)) && !assigned.Pids.Contains(process.Pid))
                     .ToArray();
+                // A tray client that appeared at the last moment took over the launch and has opened its window.
+                // The process we started then ends, whether or not it was seen before.
+                if (candidates.Length == 0)
+                    candidates = list.Where(process =>
+                        process.IsTrayClient && process.HasVisibleWindow && !visibleBefore.Contains(ProcessKey(process)) &&
+                        !assigned.Contains(ProcessKey(process)) && !assigned.Pids.Contains(process.Pid))
+                        .ToArray();
                 if (candidates.Length == 1)
                 {
                     current = candidates[0];
@@ -802,8 +828,8 @@ public sealed partial class LaunchService : ILaunchService
         {
             if (state.Generation != item.Generation || state.StopRequested) return;
             SetStateLocked(state, AccountStatus.Launching,
-                $"Roblox bremst gerade. Der nächste Versuch startet in {seconds} Sekunden.",
-                "Du musst nichts tun.");
+                L.F($"Roblox is limiting requests. The next attempt starts in {seconds} seconds."),
+                L.T("You do not have to do anything."));
             publication = CurrentChange(state);
         }
         Publish(publication);
@@ -818,8 +844,8 @@ public sealed partial class LaunchService : ILaunchService
         {
             if (state.Generation != item.Generation || state.StopRequested) return;
             SetStateLocked(state, AccountStatus.Launching,
-                "Das Netzwerk ist nicht verfügbar. Der nächste Versuch startet in 5 Sekunden.",
-                "Prüfe deine Internetverbindung.");
+                L.T("The network is not available. The next attempt starts in 5 seconds."),
+                L.T("Check your internet connection."));
             publication = CurrentChange(state);
         }
         Publish(publication);

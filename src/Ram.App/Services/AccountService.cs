@@ -115,7 +115,7 @@ public sealed class AccountService(IAccountStore store) : ILaunchAccountSource
         if (_sessions.TryGetValue(accountId, out var known)) return known;
         var secrets = await store.GetSecretsAsync(accountId, ct).ConfigureAwait(false);
         if (secrets.Session.Length == 0)
-            throw new RamException(ErrorCode.SessionExpired, "Dieser Account ist nicht angemeldet.", "Rechtsklick auf den Account und „Anmelden“ wählen.");
+            throw new RamException(ErrorCode.SessionExpired, L.T("This account is not signed in."), L.T("Right-click the account and choose “Sign in”."));
         return _sessions.GetOrAdd(accountId, id => CreateSession(id, secrets.Session));
     }
 

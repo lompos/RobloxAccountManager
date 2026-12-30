@@ -132,7 +132,7 @@ public sealed class AccountStoreTests
         using var folder = new TempFolder();
         await using var store = new AccountStore(folder.Path);
         await store.OpenAsync();
-        var account = NewAccount("Passwort");
+        var account = NewAccount("Password");
         await store.SaveAccountsAsync(new List<(Account Account, AccountSecrets? Secrets)> { (account, CompleteSecrets()) });
 
         await store.ChangeMasterPasswordAsync(null, "erste");
@@ -234,7 +234,7 @@ public sealed class AccountStoreTests
         await using var recovered = new AccountStore(folder.Path);
         await recovered.OpenAsync();
         Assert.Equal(account.Id, Assert.Single(await recovered.LoadAccountsAsync()).Id);
-        Assert.Contains("Sicherung", recovered.RecoveryNotice);
+        Assert.Contains("backup", recovered.RecoveryNotice);
         var damagedFolders = Directory.GetDirectories(folder.Path, "damaged-*");
         Assert.NotEmpty(damagedFolders);
         Assert.Contains(damagedFolders, d => File.Exists(Path.Combine(d, "accounts.db")));
@@ -253,7 +253,7 @@ public sealed class AccountStoreTests
 
         await damaged.OpenAsync();
         Assert.Equal(VaultState.Unlocked, damaged.State);
-        Assert.Contains("beschädigt", damaged.RecoveryNotice);
+        Assert.Contains("damaged", damaged.RecoveryNotice);
         var damagedFolders = Directory.GetDirectories(folder.Path, "damaged-*");
         Assert.Contains(damagedFolders, d => File.Exists(Path.Combine(d, "accounts.db")));
         await damaged.DisposeAsync();
@@ -335,7 +335,7 @@ public sealed class AccountStoreTests
         var source = new AccountStore(sourceFolder);
         await source.OpenAsync();
         var existingRemotely = NewAccount("Gleich");
-        var addedRemotely = NewAccount("Neu");
+        var addedRemotely = NewAccount("New");
         var remoteSecrets = CompleteSecrets();
         remoteSecrets.Session = "invented-session-cookie";
         await source.SaveAccountsAsync(new List<(Account Account, AccountSecrets? Secrets)>
@@ -346,7 +346,7 @@ public sealed class AccountStoreTests
         var existingGroup = new AccountGroup { Id = Guid.Parse("11111111-1111-1111-1111-111111111111"), Name = "remote" };
         var newGroup = new AccountGroup { Id = Guid.Parse("22222222-2222-2222-2222-222222222222"), Name = "new" };
         await source.SaveDocumentAsync(DocumentKeys.Groups, new List<AccountGroup> { existingGroup, newGroup });
-        await source.SaveDocumentAsync(DocumentKeys.Games, new List<GameEntry> { new() { Name = "Spiel" } });
+        await source.SaveDocumentAsync(DocumentKeys.Games, new List<GameEntry> { new() { Name = "Game" } });
         await source.SaveDocumentAsync(DocumentKeys.Profiles, new List<LaunchProfile> { new() { Name = "Profil" } });
         var backupPath = Path.Combine(folder.Path, "backup.rambackup");
         await source.ExportBackupAsync(backupPath, "export-password");
@@ -582,12 +582,12 @@ public sealed class AccountStoreTests
         CharacterId = "character-id",
         SecretQuestion = "Geheime Frage?",
         SecretAnswer = "Antwort, mit Komma",
-        FirstName = "Vorname",
-        LastName = "Nachname",
+        FirstName = "First name",
+        LastName = "Last name",
         Country = "Deutschland",
         DateOfBirth = "01.02.2000",
         Email = "invented@example.invalid",
-        EmailPassword = "E-Mail-Passwort",
+        EmailPassword = "Email password",
         AdditionalNote = "Zusätzliche Notiz",
     };
 
@@ -595,7 +595,7 @@ public sealed class AccountStoreTests
     {
         Username = username,
         Alias = "Alias",
-        Notes = "Notiz",
+        Notes = "Note",
         CreatedAt = DateTimeOffset.UtcNow,
     };
 

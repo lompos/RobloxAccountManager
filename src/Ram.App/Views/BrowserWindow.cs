@@ -45,8 +45,8 @@ public sealed class BrowserWindow : Window
         bar.Children.Add(_status);
         if (inSeries)
         {
-            AddButton("Überspringen", Close);
-            AddButton("Alle abbrechen", () => { StopSeries = true; Close(); });
+            AddButton(L.T("Skip"), Close);
+            AddButton(L.T("Cancel all"), () => { StopSeries = true; Close(); });
         }
         var root = new DockPanel();
         DockPanel.SetDock(bar, Dock.Top);
@@ -61,14 +61,14 @@ public sealed class BrowserWindow : Window
     public bool StopSeries { get; private set; }
 
     public static BrowserWindow ForNewAccount(AppServices services) =>
-        new(services, null, null, "Bei Roblox anmelden", "Melde dich an. Der Account wird danach automatisch hinzugefügt.", false);
+        new(services, null, null, L.T("Sign in to Roblox"), L.T("Sign in. The account is then added automatically."), false);
 
     public static BrowserWindow ForLogin(AppServices services, Account account, int number, int total) =>
-        new(services, account, null, total > 1 ? $"Anmelden: {account.Username} ({number} von {total})" : $"Anmelden: {account.Username}",
-            account.HasPassword ? "Gespeicherte Daten werden eingetragen. Prüfe sie und klicke selbst auf „Anmelden“." : "Für diesen Account ist kein Passwort gespeichert. Bitte selbst eintragen.", total > 1);
+        new(services, account, null, total > 1 ? L.F($"Sign in: {account.Username} ({number} of {total})") : L.F($"Sign in: {account.Username}"),
+            account.HasPassword ? L.T("Saved credentials are filled in. Check them and click “Log In” yourself.") : L.T("No password is saved for this account. Please enter it yourself."), total > 1);
 
     public static BrowserWindow ForSession(AppServices services, Account account, RobloxSession session) =>
-        new(services, account, session, $"Roblox: {account.Username}", "Du bist hier mit diesem Account angemeldet.", false);
+        new(services, account, session, $"Roblox: {account.Username}", L.T("You are signed in with this account here."), false);
 
     private async Task StartAsync()
     {
@@ -99,9 +99,9 @@ public sealed class BrowserWindow : Window
             core.LaunchingExternalUriScheme += (_, e) =>
             {
                 e.Cancel = true;
-                _status.Text = "Starte Spiele bitte über das Hauptfenster, damit der Mehrfachstart stabil bleibt.";
+                _status.Text = L.T("Please launch games from the main window, so that running several accounts stays stable.");
             };
-            core.ProcessFailed += (_, _) => _status.Text = "Die Seite ist abgestürzt. Schließe dieses Fenster und öffne es erneut.";
+            core.ProcessFailed += (_, _) => _status.Text = L.T("The page crashed. Close this window and open it again.");
             core.NavigationCompleted += async (_, e) => await OnPageLoadedAsync(e);
 
             if (_session is not null)
@@ -117,12 +117,12 @@ public sealed class BrowserWindow : Window
         }
         catch (WebView2RuntimeNotFoundException)
         {
-            _status.Text = "Die Browser-Komponente „Microsoft Edge WebView2“ fehlt. Installiere sie von microsoft.com und versuche es erneut.";
+            _status.Text = L.T("The browser component “Microsoft Edge WebView2” is missing. Install it from microsoft.com and try again.");
         }
         catch (Exception e) when (!_finished)
         {
             AppLog.Error("browser", e);
-            _status.Text = "Das Browserfenster konnte nicht starten. Schließe es und versuche es noch einmal.";
+            _status.Text = L.T("The browser window could not start. Close it and try again.");
         }
     }
 
@@ -142,7 +142,7 @@ public sealed class BrowserWindow : Window
     {
         if (!e.IsSuccess && e.WebErrorStatus is not CoreWebView2WebErrorStatus.OperationCanceled and not CoreWebView2WebErrorStatus.ConnectionAborted)
         {
-            _status.Text = "Die Roblox-Seite ist nicht erreichbar. Prüfe deine Internetverbindung.";
+            _status.Text = L.T("The Roblox page cannot be reached. Check your internet connection.");
             return;
         }
         if (_session is not null || _account is null) return;
@@ -155,7 +155,7 @@ public sealed class BrowserWindow : Window
         }
         catch (Exception x) when (x is RamException or InvalidOperationException or ObjectDisposedException)
         {
-            _status.Text = "Die Daten konnten nicht eingetragen werden. Bitte gib sie selbst ein.";
+            _status.Text = L.T("The credentials could not be filled in. Please enter them yourself.");
         }
     }
 
@@ -221,18 +221,18 @@ public sealed class BrowserWindow : Window
 
     private void AskAboutOtherUser(string cookie, RobloxUser user)
     {
-        _status.Text = $"Du hast dich als „{user.Name}“ angemeldet, erwartet war „{_account!.Username}“.";
+        _status.Text = L.F($"You signed in as “{user.Name}”, but “{_account!.Username}” was expected.");
         _buttons.Children.Clear();
-        AddButton("Nochmal anmelden", () =>
+        AddButton(L.T("Sign in again"), () =>
         {
             _rejectedCookie = cookie;
             _buttons.Children.Clear();
-            _status.Text = $"Melde dich als „{_account.Username}“ an.";
+            _status.Text = L.F($"Sign in as “{_account.Username}”.");
             _web.CoreWebView2.CookieManager.DeleteAllCookies();
             _web.CoreWebView2.Navigate(_services.Config.LoginUrl);
             _timer.Start();
         });
-        AddButton("Trotzdem übernehmen", async () => await SaveAsync(cookie, user));
+        AddButton(L.T("Use anyway"), async () => await SaveAsync(cookie, user));
     }
 
     private async Task SaveAsync(string cookie, RobloxUser user)

@@ -12,7 +12,7 @@ public interface IAccountStore : IAsyncDisposable
 {
     VaultState State { get; }
     bool HasMasterPassword { get; }
-    /// <summary>Set when OpenAsync found a damaged database and restored a backup. German text for the user.</summary>
+    /// <summary>Set when OpenAsync found a damaged database and restored a backup. Text for the user.</summary>
     string? RecoveryNotice { get; }
 
     /// <summary>Opens or creates the database. Without a master password the state is Unlocked afterwards.</summary>
@@ -64,7 +64,7 @@ public enum ImportField
 public sealed record CsvDocument(IReadOnlyList<string> Headers, IReadOnlyList<CsvRow> Rows, char Delimiter);
 
 /// <param name="LineNumber">1-based line in the file where the row starts.</param>
-/// <param name="Error">German description when the row cannot be read, otherwise null.</param>
+/// <param name="Error">Description for the user when the row cannot be read, otherwise null.</param>
 public sealed record CsvRow(int LineNumber, IReadOnlyList<string> Cells, string? Error)
 {
     public override string ToString() => $"CsvRow(line {LineNumber})";
@@ -77,7 +77,7 @@ public sealed class ImportRow
     public required int LineNumber { get; init; }
     public required ImportRowState State { get; init; }
     public string Username { get; init; } = "";
-    /// <summary>German explanation for every state except New.</summary>
+    /// <summary>Explanation for the user for every state except New.</summary>
     public string? Message { get; init; }
     /// <summary>Set for AlreadyExists.</summary>
     public Guid? ExistingAccountId { get; init; }

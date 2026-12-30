@@ -353,7 +353,7 @@ public sealed class RobloxApiTests
                    _ => FakeResponses.WithHeader(FakeResponses.Empty(HttpStatusCode.Forbidden), "rblx-challenge-platform", "yes"))))
         {
             var error = await ExpectError(ErrorCode.VerificationRequired, async () => { _ = await api.GetPresenceAsync(RobloxTestFactory.Session(), [1]); });
-            Assert.Contains("Browserfenster", error.Hint);
+            Assert.Contains("browser window", error.Hint);
         }
 
         using (var api = RobloxTestFactory.CreateApi(new FakeHttpMessageHandler(
@@ -422,7 +422,7 @@ public sealed class RobloxApiTests
         using (var api = RobloxTestFactory.CreateApi(getHandler))
         {
             var error = await ExpectError(ErrorCode.NetworkUnavailable, async () => { _ = await api.GetAuthenticatedUserAsync(RobloxTestFactory.Session()); });
-            Assert.Contains("antwortet gerade nicht", error.Message);
+            Assert.Contains("not responding", error.Message);
             Assert.Equal(3, getHandler.Requests.Count);
         }
 
@@ -439,7 +439,7 @@ public sealed class RobloxApiTests
                    _ => FakeResponses.Empty(HttpStatusCode.BadRequest))))
         {
             var error = await ExpectError(ErrorCode.RobloxChanged, async () => { _ = await api.GetAuthenticatedUserAsync(RobloxTestFactory.Session()); });
-            Assert.Contains("neuere Version", error.Hint);
+            Assert.Contains("newer version", error.Hint);
         }
         using (var api = RobloxTestFactory.CreateApi(new FakeHttpMessageHandler(
                    _ => FakeResponses.Json("not json"))))
